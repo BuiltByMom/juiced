@@ -170,7 +170,7 @@ function Item(props: {vault: TVaultListItem}): ReactElement {
 		<div className={'mb-16'}>
 			<div
 				className={cl(
-					'rounded-2xl border-4 border-neutral-900 bg-beige',
+					'rounded-lg border-4 border-neutral-900 bg-beige',
 					'grid gap-x-0 md:gap-x-6 w-full h-full'
 				)}>
 				<VaultBasicDeposit
