@@ -28,7 +28,7 @@
 }
 
 body {
-	@apply text-neutral-900 bg-[#F1EBD9];
+	@apply text-neutral-900 bg-[#FF7D01];
 }
 h1 {
 	@apply text-xl font-bold text-neutral-900;

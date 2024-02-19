@@ -168,22 +168,20 @@ function Item(props: {vault: TVaultListItem}): ReactElement {
 
 	return (
 		<div className={'mb-16'}>
-			<div className={'flex w-full rounded-2xl bg-neutral-800 pb-3 pr-1'}>
-				<div
-					className={cl(
-						'-mt-2 -ml-2 rounded-2xl border-2 border-neutral-900 bg-beige',
-						'grid gap-x-0 md:gap-x-6 w-full h-full'
-					)}>
-					<VaultBasicDeposit
-						vault={{
-							...props.vault,
-							prices: pricesForVault,
-							onChainData: onChainVault,
-							autoCompoundingAPR: 0
-						}}
-						onRefreshVaultData={onRefreshVaultData}
-					/>
-				</div>
+			<div
+				className={cl(
+					'rounded-2xl border-4 border-neutral-900 bg-beige',
+					'grid gap-x-0 md:gap-x-6 w-full h-full'
+				)}>
+				<VaultBasicDeposit
+					vault={{
+						...props.vault,
+						prices: pricesForVault,
+						onChainData: onChainVault,
+						autoCompoundingAPR: 0
+					}}
+					onRefreshVaultData={onRefreshVaultData}
+				/>
 			</div>
 		</div>
 	);
