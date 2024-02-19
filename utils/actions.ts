@@ -1,13 +1,13 @@
+import {assert, assertAddress, toBigInt} from '@builtbymom/web3/utils';
+import {handleTx, toWagmiProvider} from '@builtbymom/web3/utils/wagmi';
 import {erc20ABI, readContract} from '@wagmi/core';
 import {MAX_UINT_256} from '@yearn-finance/web-lib/utils/constants';
-import {toBigInt} from '@yearn-finance/web-lib/utils/format.bigNumber';
-import {handleTx, toWagmiProvider} from '@yearn-finance/web-lib/utils/wagmi/provider';
-import {assertAddress} from '@yearn-finance/web-lib/utils/wagmi/utils';
+
+import {YVAULT_V3_ABI} from './abi/yVaultV3.abi';
 
 import type {Connector} from 'wagmi';
-import type {TAddress} from '@yearn-finance/web-lib/types';
-import type {TWriteTransaction} from '@yearn-finance/web-lib/utils/wagmi/provider';
-import type {TTxResponse} from '@yearn-finance/web-lib/utils/web3/transaction';
+import type {TAddress} from '@builtbymom/web3/types';
+import type {TTxResponse, TWriteTransaction} from '@builtbymom/web3/utils/wagmi';
 
 //Because USDT do not return a boolean on approve, we need to use this ABI
 const ALTERNATE_ERC20_APPROVE_ABI = [
@@ -81,4 +81,55 @@ export async function approveERC20(props: TApproveERC20): Promise<TTxResponse> {
 		functionName: 'approve',
 		args: [props.spenderAddress, props.amount]
 	});
+}
+
+/* 🔵 - Yearn Finance **********************************************************
+ ** redeemV3Shares is a _WRITE_ function that withdraws a share of underlying
+ ** collateral from a v3 vault.
+ **
+ ** @app - Vaults
+ ** @param amount - The amount of ETH to withdraw.
+ ******************************************************************************/
+type TRedeemV3Shares = TWriteTransaction & {
+	amount: bigint;
+};
+export async function redeemV3Shares(props: TRedeemV3Shares): Promise<TTxResponse> {
+	assert(props.amount > 0n, 'Amount is 0');
+	assertAddress(props.contractAddress);
+	const wagmiProvider = await toWagmiProvider(props.connector);
+	assertAddress(wagmiProvider.address, 'wagmiProvider.address');
+
+	return await handleTx(props, {
+		address: props.contractAddress,
+		abi: YVAULT_V3_ABI,
+		functionName: 'redeem',
+		args: [props.amount, wagmiProvider.address, wagmiProvider.address]
+	});
+}
+
+/* 🔵 - Yearn Finance **********************************************************
+ ** depositERC20 is a _WRITE_ function that deposits an ERC20 token into a
+ ** vault.
+ **
+ ** @app - Vaults
+ ** @param amount - The amount of ERC20 to deposit.
+ ******************************************************************************/
+type TDepositERC20Args = TWriteTransaction & {
+	amount: bigint;
+};
+export async function depositERC20(props: TDepositERC20Args): Promise<TTxResponse> {
+	assertAddress(props.contractAddress);
+	assert(props.amount > 0n, 'Amount is 0');
+	assert(props.connector, 'No connector');
+
+	const wagmiProvider = await toWagmiProvider(props.connector);
+	return await handleTx(
+		{...props},
+		{
+			address: props.contractAddress,
+			abi: YVAULT_V3_ABI,
+			functionName: 'deposit',
+			args: [props.amount, wagmiProvider.address]
+		}
+	);
 }

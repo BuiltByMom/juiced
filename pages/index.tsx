@@ -5,7 +5,7 @@ import type {ReactElement} from 'react';
 function Home(): ReactElement {
 	return (
 		<section className={'mx-auto grid w-full max-w-6xl'}>
-			<h1>{'Hello'}</h1>
+			<h1>{'Index'}</h1>
 		</section>
 	);
 }
