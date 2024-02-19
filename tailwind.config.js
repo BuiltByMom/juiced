@@ -47,10 +47,11 @@ module.exports = {
 			beige: '#EAE3CE',
 			carbon: '#424242',
 			orange: '#FF7D01',
+			orangeHover: '#FF942E',
 			blue: '#6382FF',
-			pink: '#EE99FF',
-			pinkHover: '#F2B4FF',
-			yellow: '#FEBC02'
+			blueHover: '#839BFF',
+			yellow: '#FEBC02',
+			yellowHover: '#FFCC3E'
 		},
 		extend: {
 			fontFamily: {
