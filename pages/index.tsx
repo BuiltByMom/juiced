@@ -39,7 +39,7 @@ function Home(): ReactElement {
 							<button
 								className={cl(
 									'h-12 w-full md:w-[200px] rounded-lg border-4 border-neutral-900 text-center',
-									'bg-[#FEBC02] hover:bg-[#FFCC3E] transition-colors'
+									'bg-yellow hover:bg-yellowHover transition-colors'
 								)}>
 								<b className={'text-nowrap'}>{'Go to pools'}</b>
 							</button>
@@ -48,18 +48,19 @@ function Home(): ReactElement {
 							<button
 								className={cl(
 									'h-12 w-full md:w-[200px] rounded-lg border-4 border-neutral-900 text-center',
-									'bg-[#FF7D01] hover:bg-[#FF942E] transition-colors'
+									'bg-orange hover:bg-orangeHover transition-colors'
 								)}>
 								<b className={'text-nowrap'}>{'Incentivise'}</b>
 							</button>
 						</Link>
 						<Link
 							href={'https://juiced.yearn.fi'}
-							target={'_blank'}>
+							target={'_blank'}
+							rel={'noopener noreferrer'}>
 							<button
 								className={cl(
 									'h-12 w-full md:w-[200px] rounded-lg border-4 border-neutral-900 text-center',
-									'bg-[#6382FF] hover:bg-[#839BFF] transition-colors',
+									'bg-blue hover:bg-blueHover transition-colors',
 									'cursor-alias'
 								)}>
 								<b className={'text-nowrap'}>{'Go to Vaults'}</b>
