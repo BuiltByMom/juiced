@@ -1,5 +1,6 @@
 import React, {Fragment} from 'react';
 import {Toaster} from 'react-hot-toast';
+import {Roboto_Mono} from 'next/font/google';
 import localFont from 'next/font/local';
 import Head from 'next/head';
 import {WalletContextApp} from '@builtbymom/web3/contexts/useWallet';
@@ -16,21 +17,27 @@ import type {ReactElement} from 'react';
 
 import '../style.css';
 
-const aeonik = localFont({
-	variable: '--font-aeonik',
+const monument = localFont({
+	variable: '--font-monument',
 	display: 'swap',
 	src: [
 		{
-			path: '../public/fonts/AeonikFono-Regular.woff2',
+			path: '../public/fonts/MonumentExtended-Regular.woff2',
 			weight: '400',
 			style: 'normal'
 		},
 		{
-			path: '../public/fonts/AeonikFono-Bold.woff2',
-			weight: '700',
+			path: '../public/fonts/MonumentExtended-Ultrabold.woff2',
+			weight: '800',
 			style: 'normal'
 		}
 	]
+});
+
+const roboto = Roboto_Mono({
+	variable: '--font-roboto',
+	display: 'swap',
+	subsets: ['latin']
 });
 
 function MyApp({Component, ...props}: AppProps): ReactElement {
@@ -42,7 +49,7 @@ function MyApp({Component, ...props}: AppProps): ReactElement {
 					global>
 					{`
 						html {
-							font-family: ${aeonik.style.fontFamily};
+							font-family: ${roboto.className};
 						}
 					`}
 				</style>
@@ -57,7 +64,8 @@ function MyApp({Component, ...props}: AppProps): ReactElement {
 				<WalletContextApp>
 					<Fragment>
 						<Header />
-						<main className={`relative mx-auto mb-0 flex min-h-screen w-full flex-col ${aeonik.variable}`}>
+						<main
+							className={`relative mx-auto mb-0 flex min-h-screen w-full flex-col ${roboto.variable} ${monument.variable}`}>
 							<Component {...props} />
 						</main>
 					</Fragment>

@@ -54,8 +54,8 @@ module.exports = {
 		},
 		extend: {
 			fontFamily: {
-				aeonik: ['var(--font-aeonik)', 'Aeonik', ...defaultTheme.fontFamily.sans],
-				mono: ['Aeonik Fono', ...defaultTheme.fontFamily.mono]
+				monument: ['var(--font-monument)', 'Monument Extended', ...defaultTheme.fontFamily.sans],
+				mono: ['Roboto Mono', ...defaultTheme.fontFamily.mono]
 			},
 			width: {
 				inherit: 'inherit'

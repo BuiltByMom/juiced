@@ -44,7 +44,8 @@ h4 {
 ** Overwritting the defaults to match our needs
 **************************************************************************/
 * {
-	@apply scroll-smooth font-sans;
+	@apply scroll-smooth;
+	font-family: var(--font-roboto);
 }
 input::placeholder {
 	@apply text-neutral-400 not-italic;
