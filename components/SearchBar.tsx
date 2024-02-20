@@ -155,12 +155,12 @@ function SearchBar({
 
 	return (
 		<aside className={'mx-auto mb-6 w-full max-w-6xl'}>
-			<div className={'box flex items-center justify-between p-6'}>
-				<div className={'flex items-center gap-2'}>
-					<b className={'text-lg'}>{'Sort by:'}</b>
+			<div className={'box flex flex-col-reverse items-center justify-between gap-2 p-6 md:flex-row'}>
+				<div className={'flex w-full items-center gap-2 text-left'}>
+					<b className={'text-sm md:text-lg'}>{'Sort by:'}</b>
 					<button
 						onClick={() => triggerFilter('incentive')}
-						className={`hover-fix text-lg ${
+						className={`hover-fix text-sm md:text-lg ${
 							queryArguments.filter === 'incentive' || queryArguments.filter === undefined
 								? 'font-bold'
 								: ''
@@ -169,14 +169,16 @@ function SearchBar({
 					</button>
 					<button
 						onClick={() => triggerFilter('tvl')}
-						className={`hover-fix text-lg ${queryArguments.filter === 'tvl' ? 'font-bold' : ''}`}>
+						className={`hover-fix text-sm md:text-lg ${
+							queryArguments.filter === 'tvl' ? 'font-bold' : ''
+						}`}>
 						{'TVL'}
 					</button>
 				</div>
 				<form
 					id={'search-form'}
 					onSubmit={triggerSearch}
-					className={'flex gap-2'}>
+					className={'flex w-full justify-end gap-2'}>
 					<input
 						id={'search'}
 						name={'search'}
@@ -188,7 +190,7 @@ function SearchBar({
 					<button
 						className={cl(
 							'h-10 w-full md:w-28 rounded-lg border-2 border-neutral-900 text-center',
-							'bg-blue hover:bg-blueHover transition-colors font-bold'
+							'bg-blue hover:bg-blueHover transition-colors font-bold text-sm md:text-base'
 						)}>
 						{'Search'}
 					</button>
