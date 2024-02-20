@@ -1,12 +1,12 @@
 {
-	"name": "Dump Services",
-	"short_name": "Dump.Services",
-	"description": "Dump your tokens like a pro",
+	"name": "Juiced",
+	"short_name": "Juiced",
+	"description": "The juciest yields in DeFi",
 	"locale": "en-US",
-	"uri": "https://dump.services/",
-	"og": "https://dump.services/og.png",
-	"iconPath": "https://dump.services/favicons/favicon.svg",
-	"twitter": "@smoldapp",
+	"uri": "https://juiced.app/",
+	"og": "https://juiced.app/og.png",
+	"iconPath": "https://juiced.app/favicons/favicon.svg",
+	"twitter": "@builtbymom",
 	"icons": [
 		{
 			"src": "/favicons/android-icon-192x192.png",
@@ -25,8 +25,8 @@
 			"type": "image/png"
 		}
 	],
-	"theme_color": "#FF90A1",
-	"background_color": "#FFFFFF",
+	"theme_color": "#FF7D01",
+	"background_color": "#FF7D01",
 	"title_color": "#000000",
 	"start_url": "/",
 	"display": "standalone",
