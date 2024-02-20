@@ -205,7 +205,7 @@ export default function Home(): ReactElement {
 				queryArguments={queryArguments}
 				onChange={set_queryArguments}
 			/>
-			<section className={'mx-auto grid w-full max-w-6xl grid-cols-2 gap-10'}>
+			<section className={'mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 md:grid-cols-2'}>
 				{poolList.map(vault => (
 					<Item
 						key={vault.name}

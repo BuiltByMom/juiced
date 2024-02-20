@@ -17,5 +17,5 @@
 }
 
 .box {
-	@apply bg-beige border-4 border-neutral-900 rounded;
+	@apply bg-beige border-4 border-neutral-900 rounded-lg;
 }
