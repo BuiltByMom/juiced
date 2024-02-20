@@ -1,4 +1,5 @@
 import {type ReactElement, useMemo, useState} from 'react';
+import {SearchBar} from 'components/SearchBar';
 import {useFetchPrices} from 'hooks/useFetchPrices';
 import {erc20ABI, readContracts} from 'wagmi';
 import {useWeb3} from '@builtbymom/web3/contexts/useWeb3';
@@ -24,6 +25,7 @@ import {POOLS_LIST} from '@utils/pools';
 import {Counter} from '@common/Counter';
 import {ImageWithFallback} from '@common/ImageWithFallback';
 
+import type {TQuery} from 'components/SearchBar';
 import type {TNormalizedBN, TPrices} from '@builtbymom/web3/types';
 import type {TPoolData, TPoolListItem, TRewardData} from '@utils/types';
 
@@ -292,7 +294,7 @@ function PoolItem(props: {prices: TPrices; pool: TPoolListItem}): ReactElement {
 	 *************************************************************************/
 	return (
 		<div className={'flex flex-col gap-8 rounded-lg border-4 border-neutral-900 bg-beige px-9 py-8'}>
-			<header className={'flex items-center gap-4'}>
+			<div className={'flex items-center gap-4'}>
 				<div className={'flex'}>
 					<ImageWithFallback
 						alt={'Temp'}
@@ -303,7 +305,7 @@ function PoolItem(props: {prices: TPrices; pool: TPoolListItem}): ReactElement {
 					/>
 				</div>
 				<h2 className={'text-2xl font-bold'}>{props.pool.name}</h2>
-			</header>
+			</div>
 			<div className={'grid grid-cols-2 gap-4 '}>
 				<section
 					className={
@@ -376,16 +378,37 @@ function PoolItem(props: {prices: TPrices; pool: TPoolListItem}): ReactElement {
 
 export default function Pools(): ReactElement {
 	const prices = useFetchPrices();
+	const [queryArguments, set_queryArguments] = useState<TQuery>({});
+
+	const poolList = useMemo((): TPoolListItem[] => {
+		if (!queryArguments.initialized) {
+			return [];
+		}
+		if (queryArguments.search) {
+			return POOLS_LIST.filter(pool => pool.name.toLocaleLowerCase().includes(queryArguments.search as string));
+		}
+		if (queryArguments.filter === 'incentive') {
+			console.log('TODO: Sort by incentive');
+			return POOLS_LIST;
+		}
+		return POOLS_LIST;
+	}, [queryArguments]);
 
 	return (
-		<div className={'mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 md:grid-cols-2'}>
-			{POOLS_LIST.map(pool => (
-				<PoolItem
-					key={pool.stakingAddress}
-					prices={prices}
-					pool={pool}
-				/>
-			))}
+		<div>
+			<SearchBar
+				queryArguments={queryArguments}
+				onChange={set_queryArguments}
+			/>
+			<div className={'mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 md:grid-cols-2'}>
+				{poolList.map(pool => (
+					<PoolItem
+						key={pool.stakingAddress}
+						prices={prices}
+						pool={pool}
+					/>
+				))}
+			</div>
 		</div>
 	);
 }
