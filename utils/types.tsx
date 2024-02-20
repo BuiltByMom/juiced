@@ -1,6 +1,6 @@
 import type {TAddress, TNormalizedBN} from '@builtbymom/web3/types';
 
-export type TVaultListItem = {
+export type TPoolListItem = {
 	name: string;
 	tokenSymbol: string;
 	rewardSymbol: string;
@@ -19,7 +19,7 @@ export type TPriceData = {
 	rewardToken: TNormalizedBN;
 };
 
-export type TVaultData = TVaultListItem & {
+export type TVaultData = TPoolListItem & {
 	onChainData:
 		| {
 				totalVaultSupply: TNormalizedBN;
