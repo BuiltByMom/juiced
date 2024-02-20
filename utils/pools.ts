@@ -1,10 +1,10 @@
 import {toAddress} from '@builtbymom/web3/utils';
 
-import type {TVaultListItem} from './types';
+import type {TPoolListItem} from './types';
 
-export const VAULT_LIST: TVaultListItem[] = [
+export const POOLS_LIST: TPoolListItem[] = [
 	{
-		name: 'yvAjnaDAI',
+		name: 'DAI',
 		tokenSymbol: 'DAI',
 		rewardSymbol: 'AJNA',
 		decimals: 18,
@@ -13,12 +13,6 @@ export const VAULT_LIST: TVaultListItem[] = [
 		tokenAddress: toAddress('0x6B175474E89094C44Da98b954EedeAC495271d0F'), //DAI
 		autoCompoundingAddress: toAddress('0x082a5743aAdf3d0Daf750EeF24652b36a68B1e9C'), //yvyvDAI
 		stakingAddress: toAddress('0x54C6b2b293297e65b1d163C3E8dbc45338bfE443'), //stakedDAI
-		rewardAddress: toAddress('0x9a96ec9B57Fb64FbC60B423d1f4da7691Bd35079'), //Ajna
-
-		//TODO: SHOULD IT BE HERE? DEPENDS ON HOW OFTEN THIS CHANGES
-		rewardAddresses: [
-			toAddress('0x9a96ec9B57Fb64FbC60B423d1f4da7691Bd35079'), //Ajna
-			toAddress('0x54C6b2b293297e65b1d163C3E8dbc45338bfE443') //stakedDAI
-		]
+		rewardAddress: toAddress('0x9a96ec9B57Fb64FbC60B423d1f4da7691Bd35079') //Ajna
 	}
 ];
