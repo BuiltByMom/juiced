@@ -48,7 +48,6 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElemen
 	 ** We cannot use the useContractReads hook directly, as we need to fetch
 	 ** multiple pieces of data from the same contract.
 	 *************************************************************************/
-	// eslint-disable-next-line unused-imports/no-unused-vars, @typescript-eslint/no-unused-vars
 	const refreshPoolData = useAsyncTrigger(async () => {
 		const [_stakingTotalSupply, _stakingBalanceOf, _tokenBalanceOf, _vaultPPS, ..._stakingRewardTokens] =
 			await readContracts({
@@ -119,7 +118,6 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElemen
 	 **
 	 ** Thanks to `nonce`, this effect will be triggered every 7 seconds.
 	 *************************************************************************/
-	// eslint-disable-next-line unused-imports/no-unused-vars, @typescript-eslint/no-unused-vars
 	const refreshRewardsData = useAsyncTrigger(async () => {
 		nonce;
 		if (poolData.stakingRewardTokens.length === 0) {
@@ -269,10 +267,6 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElemen
 		}
 		return sum;
 	}, [props.prices, rewardsData, address]);
-
-	// TODO: Unused function, but should be used after an onchain Action (deposit, withdraw, claim) to update the UI
-	// refreshRewardsData
-	// refreshPoolData
 
 	/**************************************************************************
 	 ** UI
