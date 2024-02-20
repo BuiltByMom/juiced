@@ -4,7 +4,7 @@ import type {TPoolListItem} from './types';
 
 export const POOLS_LIST: TPoolListItem[] = [
 	{
-		name: 'yvAjnaDAI',
+		name: 'DAI',
 		tokenSymbol: 'DAI',
 		decimals: 18,
 		chainID: 1,
