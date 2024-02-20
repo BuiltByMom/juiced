@@ -1,9 +1,16 @@
-import {type ReactElement, useEffect, useState} from 'react';
-import {erc20ABI, useContractReads} from 'wagmi';
+import {type ReactElement, useMemo, useState} from 'react';
+import {useFetchPrices} from 'hooks/useFetchPrices';
+import {erc20ABI, readContracts} from 'wagmi';
 import {useWeb3} from '@builtbymom/web3/contexts/useWeb3';
+import {useAsyncTrigger} from '@builtbymom/web3/hooks/useAsyncTrigger';
 import {
 	cl,
+	decodeAsAddress,
 	decodeAsBigInt,
+	decodeAsNumber,
+	decodeAsString,
+	formatAmount,
+	formatWithUnit,
 	isZeroAddress,
 	toAddress,
 	toBigInt,
@@ -14,9 +21,11 @@ import {useIntervalEffect} from '@react-hookz/web';
 import {YVAULT_STAKING_ABI} from '@utils/abi/yVaultStaking.abi';
 import {YVAULT_V3_ABI} from '@utils/abi/yVaultV3.abi';
 import {POOLS_LIST} from '@utils/pools';
+import {Counter} from '@common/Counter';
 import {ImageWithFallback} from '@common/ImageWithFallback';
 
-import type {TPoolListItem, TVaultData} from '@utils/types';
+import type {TNormalizedBN, TPrices} from '@builtbymom/web3/types';
+import type {TPoolData, TPoolListItem, TRewardData} from '@utils/types';
 
 export function Tabs(): ReactElement {
 	const [selectedTab, set_selectedTab] = useState<number>(0);
@@ -65,151 +74,222 @@ export function Tabs(): ReactElement {
 	);
 }
 
-function PoolItem(props: {pool: TPoolListItem}): ReactElement {
-	console.log('pool', props.pool);
+function PoolItem(props: {prices: TPrices; pool: TPoolListItem}): ReactElement {
 	const {address} = useWeb3();
-
-	const [onChainPool, set_onChainVault] = useState<TVaultData['onChainData']>(undefined);
+	const [poolData, set_poolData] = useState<TPoolData>({
+		stakingTotalSupply: zeroNormalizedBN,
+		stakingBalanceOf: zeroNormalizedBN,
+		vaultPPS: zeroNormalizedBN,
+		stakingRewardTokens: []
+	});
+	const [rewardsData, set_rewardsData] = useState<TRewardData[]>([]);
 	const [nonce, set_nonce] = useState<number>(0);
 
-	useIntervalEffect(() => set_nonce(nonce + 1), 3500);
+	useIntervalEffect(() => set_nonce(nonce + 1), 7000);
 
-	// const earnedCall = props.pool.rewardAddresses.map(rewardAddress => ({
-	// 	abi: YVAULT_STAKING_ABI,
-	// 	chainId: props.pool.chainID,
-	// 	address: props.pool.stakingAddress,
-	// 	functionName: 'earned',
-	// 	args: [toAddress(address), toAddress(rewardAddress)]
-	// }));
+	/**************************************************************************
+	 ** For a given pool, our first task is to fetch a bunch of onchain info in
+	 ** order to display it to the user.
+	 ** We cannot use the useContractReads hook directly, as we need to fetch
+	 ** multiple pieces of data from the same contract.
+	 *************************************************************************/
+	// eslint-disable-next-line unused-imports/no-unused-vars, @typescript-eslint/no-unused-vars
+	const refreshPoolData = useAsyncTrigger(async () => {
+		const [_stakingTotalSupply, _stakingBalanceOf, _vaultPPS, ..._stakingRewardTokens] = await readContracts({
+			allowFailure: true,
+			contracts: [
+				{
+					abi: YVAULT_STAKING_ABI,
+					chainId: props.pool.chainID,
+					address: props.pool.stakingAddress,
+					functionName: 'totalSupply'
+				},
+				{
+					abi: YVAULT_STAKING_ABI,
+					chainId: props.pool.chainID,
+					address: props.pool.stakingAddress,
+					functionName: 'balanceOf',
+					args: [toAddress(address)]
+				},
+				{
+					abi: YVAULT_V3_ABI,
+					chainId: props.pool.chainID,
+					address: props.pool.vaultAddress,
+					functionName: 'pricePerShare'
+				},
+				...[0n, 1n, 2n].map(i => ({
+					abi: YVAULT_STAKING_ABI,
+					chainId: props.pool.chainID,
+					address: props.pool.stakingAddress,
+					functionName: 'rewardTokens',
+					args: [i]
+				}))
+			]
+		});
+		console.log(_stakingTotalSupply, _stakingBalanceOf, _stakingRewardTokens);
+		const stakingTotalSupply = toNormalizedBN(decodeAsBigInt(_stakingTotalSupply), props.pool.decimals);
+		const stakingBalanceOf = toNormalizedBN(decodeAsBigInt(_stakingBalanceOf), props.pool.decimals);
+		const vaultPPS = toNormalizedBN(decodeAsBigInt(_vaultPPS), props.pool.decimals);
+		const stakingRewardTokens = _stakingRewardTokens
+			.map(rewardToken => decodeAsAddress(rewardToken))
+			.filter(e => !isZeroAddress(e));
 
-	// const rewardDataCall = props.pool.rewardAddresses.map(rewardAddress => ({
-	// 	abi: YVAULT_STAKING_ABI,
-	// 	chainId: props.pool.chainID,
-	// 	address: props.pool.stakingAddress,
-	// 	functionName: 'rewardData',
-	// 	args: [toAddress(rewardAddress)]
-	// }));
+		set_poolData({
+			stakingTotalSupply,
+			stakingBalanceOf,
+			stakingRewardTokens,
+			vaultPPS
+		});
+	}, [address, props.pool.chainID, props.pool.decimals, props.pool.stakingAddress, props.pool.vaultAddress]);
 
-	console.log('Earned', earnedCall, rewardDataCall);
-
-	const {data: onChainData, refetch: _onRefreshVaultData} = useContractReads({
-		watch: true,
-		enabled: nonce % 2 === 0,
-		contracts: [
-			//Primary vault info
-			{
-				abi: YVAULT_V3_ABI,
-				chainId: props.pool.chainID,
-				address: props.pool.vaultAddress,
-				functionName: 'totalSupply'
-			},
-			{
-				//TODO: CAN BE SKIPPED AND USED BY USEWALLET
-				abi: YVAULT_V3_ABI,
-				chainId: props.pool.chainID,
-				address: props.pool.vaultAddress,
-				functionName: 'balanceOf',
-				args: [toAddress(address)]
-			},
-			//Underlying token info
-			{
-				//TODO: CAN BE SKIPPED AND USED BY USEWALLET
-				abi: erc20ABI,
-				chainId: props.pool.chainID,
-				address: props.pool.tokenAddress,
-				functionName: 'balanceOf',
-				args: [toAddress(address)]
-			},
-			//Staking Accumulator Vault
-			{
-				abi: YVAULT_STAKING_ABI,
-				chainId: props.pool.chainID,
-				address: props.pool.stakingAddress,
-				functionName: 'totalSupply'
-			},
-			{
-				abi: YVAULT_STAKING_ABI,
-				chainId: props.pool.chainID,
-				address: props.pool.stakingAddress,
-				functionName: 'balanceOf',
-				args: [toAddress(address)]
-			},
-
-			//Autocoumpounding Accumulator vault
-			{
-				abi: YVAULT_V3_ABI,
-				chainId: props.pool.chainID,
-				address: props.pool.autoCompoundingAddress,
-				functionName: 'totalSupply'
-			},
-			{
-				abi: YVAULT_V3_ABI,
-				chainId: props.pool.chainID,
-				address: props.pool.autoCompoundingAddress,
-				functionName: 'balanceOf',
-				args: [toAddress(address)]
-			},
-			// Price per share
-			{
-				abi: YVAULT_V3_ABI,
-				chainId: props.pool.chainID,
-				address: props.pool.vaultAddress,
-				functionName: 'pricePerShare'
-			},
-			{
-				abi: YVAULT_V3_ABI,
-				chainId: props.pool.chainID,
-				address: props.pool.autoCompoundingAddress,
-				functionName: 'pricePerShare'
-			}
-		]
-	});
-
-	console.log('Hello', onChainData);
-
-	useEffect(() => {
-		if (!onChainData) {
-			return;
+	/**************************************************************************
+	 ** Once we have the poolData, we can now grab the rewardsData. In order to
+	 ** do this, we need to fetch a bunch of element for each reward token.
+	 **
+	 ** Thanks to `nonce`, this effect will be triggered every 7 seconds.
+	 *************************************************************************/
+	// eslint-disable-next-line unused-imports/no-unused-vars, @typescript-eslint/no-unused-vars
+	const refreshRewardsData = useAsyncTrigger(async () => {
+		console.log('refresh');
+		if (poolData.stakingRewardTokens.length === 0) {
+			set_rewardsData([]);
 		}
 
-		const rewardRate = toNormalizedBN(toBigInt(onChainData?.[6]?.result?.[3]), 18);
-		const rewardDuration = toBigInt(onChainData?.[6]?.result?.[1]);
-		const rewardsPerWeek = rewardRate.normalized * Number(rewardDuration);
-		const rewardContractTotalSupply = toNormalizedBN(decodeAsBigInt(onChainData[3]), props.pool.decimals);
-		const vaultPricePerShare = toNormalizedBN(toBigInt(onChainData?.[9]?.result), props.pool.decimals);
-		const autoCompoundingVaultPricePerShare = toNormalizedBN(
-			toBigInt(onChainData?.[10]?.result),
+		const rewardTokensData = await readContracts({
+			contracts: [
+				...poolData.stakingRewardTokens
+					.map(rewardToken => [
+						...[
+							{
+								abi: erc20ABI,
+								chainId: props.pool.chainID,
+								address: rewardToken,
+								functionName: 'symbol'
+							},
+							{
+								abi: erc20ABI,
+								chainId: props.pool.chainID,
+								address: rewardToken,
+								functionName: 'decimals'
+							},
+							{
+								abi: YVAULT_STAKING_ABI,
+								chainId: props.pool.chainID,
+								address: props.pool.stakingAddress,
+								functionName: 'earned',
+								args: [toAddress(address), toAddress(rewardToken)]
+							},
+							{
+								abi: YVAULT_STAKING_ABI,
+								chainId: props.pool.chainID,
+								address: props.pool.stakingAddress,
+								functionName: 'rewardData',
+								args: [toAddress(rewardToken)]
+							}
+						]
+					])
+					.flat()
+			]
+		});
+
+		const rewardsDataChunks: TRewardData[] = [];
+		for (let i = 0; i < rewardTokensData.length; i += 4) {
+			const rewardTokenSymbol = decodeAsString(rewardTokensData[i]);
+			const rewardTokenDecimals = decodeAsNumber(rewardTokensData[i + 1]);
+			const rewardEarned = toNormalizedBN(decodeAsBigInt(rewardTokensData[i + 2]), rewardTokenDecimals);
+			const rewardData = rewardTokensData[i + 3].result as [string, bigint, bigint, bigint, bigint, bigint];
+			const rewardsDistributor = toAddress(rewardData[0]);
+			const rewardsDuration = toBigInt(rewardData[1]);
+			const periodFinish = toBigInt(rewardData[2]);
+			const rewardRate = toNormalizedBN(toBigInt(rewardData[3]), props.pool.decimals);
+			const lastUpdateTime = toBigInt(rewardData[4]);
+			const rewardPerTokenStored = toNormalizedBN(toBigInt(rewardData[5]), props.pool.decimals);
+			const rewardsPerWeek = rewardRate.normalized * Number(rewardsDuration);
+
+			rewardsDataChunks.push({
+				rewardTokenAddress: poolData.stakingRewardTokens[i / 4],
+				rewardTokenSymbol: rewardTokenSymbol,
+				rewardTokenDecimals: rewardTokenDecimals,
+				rewardEarned: rewardEarned,
+				rewardsPerWeek: rewardsPerWeek,
+				rewardData: {
+					rewardsDistributor,
+					rewardsDuration,
+					periodFinish,
+					rewardRate,
+					lastUpdateTime,
+					rewardPerTokenStored
+				}
+			});
+		}
+
+		set_rewardsData(rewardsDataChunks);
+	}, [address, poolData.stakingRewardTokens, props.pool.chainID, props.pool.decimals, props.pool.stakingAddress]);
+
+	/**************************************************************************
+	 ** Converts the deposited shares into the underlying token:
+	 ** I deposited 100 DAI, I got 99 shares.
+	 ** I want to convert 99 shares into the current value in DAI.
+	 *************************************************************************/
+	const depositedInToken = useMemo((): TNormalizedBN => {
+		return toNormalizedBN(
+			((poolData.stakingBalanceOf.raw || 0n) * (poolData.vaultPPS.raw || 0n)) /
+				toBigInt(10 ** props.pool.decimals),
 			props.pool.decimals
 		);
+	}, [poolData.stakingBalanceOf.raw, poolData.vaultPPS.raw, props.pool.decimals]);
 
-		console.log({vaultPricePerShare, autoCompoundingVaultPricePerShare});
+	/**************************************************************************
+	 ** Simple memo to format the list of rewards into a string without
+	 ** overloading the UI logic part.
+	 *************************************************************************/
+	const incentiveListString = useMemo(() => {
+		return rewardsData
+			.map(
+				reward =>
+					`${formatWithUnit(reward.rewardsPerWeek, 0, 2, {
+						locales: ['en-US']
+					})} ${reward.rewardTokenSymbol}`
+			)
+			.join(' + ');
+	}, [rewardsData]);
 
-		set_onChainVault({
-			totalVaultSupply: toNormalizedBN(decodeAsBigInt(onChainData[0]), props.pool.decimals),
-			vaultBalanceOf: isZeroAddress(address)
-				? zeroNormalizedBN
-				: toNormalizedBN(decodeAsBigInt(onChainData[1]), props.pool.decimals),
-			tokenBalanceOf: isZeroAddress(address)
-				? zeroNormalizedBN
-				: toNormalizedBN(decodeAsBigInt(onChainData[2]), props.pool.decimals),
-			totalStakingSupply: rewardContractTotalSupply,
-			stakingBalanceOf: isZeroAddress(address)
-				? zeroNormalizedBN
-				: toNormalizedBN(decodeAsBigInt(onChainData[4]), props.pool.decimals),
-			rewardEarned: isZeroAddress(address)
-				? zeroNormalizedBN
-				: toNormalizedBN(decodeAsBigInt(onChainData[5]), 18),
-			autoCoumpoundingVaultSupply: toNormalizedBN(decodeAsBigInt(onChainData[7]), props.pool.decimals),
-			autoCoumpoundingVaultBalance: isZeroAddress(address)
-				? zeroNormalizedBN
-				: toNormalizedBN(decodeAsBigInt(onChainData[8]), props.pool.decimals),
-			weeklyStakingRewards: rewardsPerWeek,
-			vaultPricePerShare,
-			autoCompoundingVaultPricePerShare
-		});
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [address, onChainData, props.pool.rewardAddresses, props.pool.vaultAddress, props.pool.decimals]);
+	/**************************************************************************
+	 ** Compute the total value of the incentives for the pool as a simple
+	 ** number that can be displayed to the user.
+	 *************************************************************************/
+	const totalIncentivesValue = useMemo((): number => {
+		let sum = 0;
+		for (const reward of rewardsData) {
+			const tokenPrice = props?.prices?.[reward.rewardTokenAddress] || 0;
+			sum += reward.rewardsPerWeek * toNormalizedBN(tokenPrice, 6).normalized;
+		}
+		return sum;
+	}, [props.prices, rewardsData]);
 
+	/**************************************************************************
+	 ** Compute the value of the rewards that can be claimed by the user.
+	 ** If no user is connected, we return 0.
+	 *************************************************************************/
+	const totalClaimableForUser = useMemo((): number => {
+		if (isZeroAddress(address)) {
+			return 0;
+		}
+		let sum = 0;
+		for (const reward of rewardsData) {
+			const tokenPrice = props?.prices?.[reward.rewardTokenAddress] || 0;
+			sum += reward.rewardEarned.normalized * toNormalizedBN(tokenPrice, 6).normalized;
+		}
+		return sum;
+	}, [props.prices, rewardsData, address]);
+
+	// TODO: Unused function, but should be used after an onchain Action (deposit, withdraw, claim) to update the UI
+	// refreshRewardsData
+	// refreshPoolData
+
+	/**************************************************************************
+	 ** UI
+	 *************************************************************************/
 	return (
 		<div className={'flex flex-col gap-8 rounded-lg border-4 border-neutral-900 bg-beige px-9 py-8'}>
 			<header className={'flex items-center gap-4'}>
@@ -218,18 +298,11 @@ function PoolItem(props: {pool: TPoolListItem}): ReactElement {
 						alt={'Temp'}
 						width={48}
 						height={48}
-						src={`${process.env.SMOL_ASSETS_URL}/token/1/0x9a96ec9B57Fb64FbC60B423d1f4da7691Bd35079/logo-128.png`}
+						src={`${process.env.SMOL_ASSETS_URL}/token/${props.pool.chainID}/${props.pool.tokenAddress}/logo-128.png`}
 						className={'size-8'}
 					/>
-					<ImageWithFallback
-						alt={'Temp'}
-						width={48}
-						height={48}
-						src={`${process.env.SMOL_ASSETS_URL}/token/1/0x6B175474E89094C44Da98b954EedeAC495271d0F/logo-128.png`}
-						className={'ml-[-24px] size-8'}
-					/>
 				</div>
-				<h2 className={'text-2xl font-bold'}>{'vAMMV2-wstETH/WETH'}</h2>
+				<h2 className={'text-2xl font-bold'}>{props.pool.name}</h2>
 			</header>
 			<div className={'grid grid-cols-2 gap-4 '}>
 				<section
@@ -238,28 +311,61 @@ function PoolItem(props: {pool: TPoolListItem}): ReactElement {
 					}>
 					<div className={'flex flex-col gap-2 font-bold'}>
 						<span>{'Incentives'}</span>
-						<span className={'text-3xl'}>{'$298,571.64'}</span>
-						<span className={'text-xs font-normal'}>{'300k AJNA + 150k WETH'}</span>
+						<span
+							suppressHydrationWarning
+							className={'text-3xl'}>
+							{`$${formatAmount(totalIncentivesValue, 2, 2)}`}
+						</span>
+						<span
+							suppressHydrationWarning
+							className={'text-xs font-normal'}>
+							{incentiveListString}
+						</span>
 					</div>
-					<div className={'flex gap-8'}>
+					<div className={'grid grid-cols-2 gap-8'}>
 						<div className={'flex flex-col gap-2 font-bold'}>
 							<span className={'text-xs'}>{'TVL'}</span>
-							<span className={'text-2xl'}>{'$420k'}</span>
+							<span
+								suppressHydrationWarning
+								className={'text-2xl'}>
+								{/* TODO: ADD PRICE TO GET TVL */}
+								{formatWithUnit(poolData.stakingTotalSupply.normalized || 0, 2, 2, {
+									locales: ['en-US']
+								})}
+							</span>
 						</div>
 						<div className={'flex flex-col gap-2 font-bold'}>
 							<span className={'text-xs'}>{'Target LTV'}</span>
-							<span className={'text-2xl'}>{'50%'}</span>
+							<span
+								suppressHydrationWarning
+								className={'text-2xl'}>
+								{/* TODO: NOT DYNAMIC */}
+								{'50%'}
+							</span>
 						</div>
 					</div>
 				</section>
 				<section className={'flex flex-col justify-between gap-6 rounded-lg border-2 border-neutral-900 p-4'}>
 					<div className={'flex flex-col gap-2 font-bold'}>
-						<span>{'Deposited, WETH'}</span>
-						<span className={'text-3xl'}>{'$1,571.64'}</span>
+						<span>{`Deposited, ${props.pool.tokenSymbol}`}</span>
+						<span
+							suppressHydrationWarning
+							className={'text-3xl'}>
+							<Counter
+								value={depositedInToken.normalized}
+								decimals={4}
+							/>
+						</span>
 					</div>
 					<div className={'flex flex-col gap-2 font-bold'}>
 						<span className={'text-xs'}>{'Claimable'}</span>
-						<span className={'text-xl'}>{'$1,571.64'}</span>
+						<span className={'text-xl'}>
+							{'$'}
+							<Counter
+								value={totalClaimableForUser}
+								decimals={2}
+							/>
+						</span>
 					</div>
 				</section>
 			</div>
@@ -269,11 +375,14 @@ function PoolItem(props: {pool: TPoolListItem}): ReactElement {
 }
 
 export default function Pools(): ReactElement {
+	const prices = useFetchPrices();
+
 	return (
-		<div className={'mx-auto grid w-full max-w-6xl grid-cols-2 gap-10'}>
+		<div className={'mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 md:grid-cols-2'}>
 			{POOLS_LIST.map(pool => (
 				<PoolItem
-					key={pool.name}
+					key={pool.stakingAddress}
+					prices={prices}
 					pool={pool}
 				/>
 			))}
