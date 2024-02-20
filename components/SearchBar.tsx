@@ -188,8 +188,7 @@ function SearchBar({
 					<button
 						className={cl(
 							'h-10 w-full md:w-28 rounded-lg border-2 border-neutral-900 text-center',
-							'bg-blue hover:bg-blueHover transition-colors font-bold',
-							'cursor-alias'
+							'bg-blue hover:bg-blueHover transition-colors font-bold'
 						)}>
 						{'Search'}
 					</button>
