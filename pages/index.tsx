@@ -8,7 +8,7 @@ import type {ReactElement} from 'react';
 function Home(): ReactElement {
 	return (
 		<section className={'mx-auto grid w-full max-w-6xl'}>
-			<div className={'rounded-lg border-4 border-neutral-900 bg-[#F1EBD9]'}>
+			<div className={'rounded-lg border-4 border-neutral-900 bg-beige'}>
 				<div className={'py-6'}>
 					<h1 className={'text-center font-monument text-3xl font-bold md:text-7xl'}>
 						{'JUICE YOUR YIELDS!'}
