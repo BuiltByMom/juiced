@@ -153,33 +153,15 @@ export async function exit(props: TExit): Promise<TTxResponse> {
 	assertAddress(props.contractAddress, 'contractAddress');
 
 	return await handleTx(props, {
+		// address: props.contractAddress,
+		// abi: ZAP_ABI,
+		// functionName: 'zapOut',
+		// confirmation: 1,
+		// args: [props.vaultAddress, props.amount, true]
 		address: props.contractAddress,
 		abi: YVAULT_STAKING_ABI,
 		functionName: 'exit',
 		confirmation: 1
-	});
-}
-
-/* 🔵 - Yearn Finance **********************************************************
- ** unstakeSome is a _WRITE_ function that withdraw some staked ERC20 tokens
- ** from a staking contract.
- **
- ** @app - Vaults
- ******************************************************************************/
-type TUnstake = TWriteTransaction & {
-	amount: bigint;
-};
-export async function unstakeSome(props: TUnstake): Promise<TTxResponse> {
-	assert(props.connector, 'No connector');
-	assert(props.amount > 0n, 'Amount is 0');
-	assertAddress(props.contractAddress, 'contractAddress');
-
-	return await handleTx(props, {
-		address: props.contractAddress,
-		abi: YVAULT_STAKING_ABI,
-		functionName: 'withdraw',
-		confirmation: 1,
-		args: [props.amount]
 	});
 }
 

@@ -3,7 +3,16 @@ import toast from 'react-hot-toast';
 import {erc20ABI, useContractRead} from 'wagmi';
 import useWallet from '@builtbymom/web3/contexts/useWallet';
 import {useWeb3} from '@builtbymom/web3/contexts/useWeb3';
-import {assert, cl, isZeroAddress, MAX_UINT_256, toAddress, toBigInt, zeroNormalizedBN} from '@builtbymom/web3/utils';
+import {
+	assert,
+	cl,
+	isEthAddress,
+	isZeroAddress,
+	MAX_UINT_256,
+	toAddress,
+	toBigInt,
+	zeroNormalizedBN
+} from '@builtbymom/web3/utils';
 import {defaultTxStatus} from '@builtbymom/web3/utils/wagmi';
 import {IconSpinner} from '@icons/IconSpinner';
 import {addIncentive, approveERC20} from '@utils/actions';
@@ -19,7 +28,7 @@ export default function Home(): ReactElement {
 	const {balances, getBalance} = useWallet();
 	const {address, provider, chainID} = useWeb3();
 	const [selectedTokenAddress, set_selectedTokenAddress] = useState<TAddress | undefined>(undefined);
-	const [selectedVaultAddress, set_selectedVaultAddress] = useState<TAddress | undefined>(undefined);
+	const [selectedPoolAddress, set_selectedPoolAddress] = useState<TAddress | undefined>(undefined);
 	const [amount, set_amount] = useState<TNormalizedBN | undefined>(undefined);
 	const [approveStatus, set_approveStatus] = useState(defaultTxStatus);
 	const [addIncentiveStatus, set_addIncentiveStatus] = useState(defaultTxStatus);
@@ -27,6 +36,9 @@ export default function Home(): ReactElement {
 	const tokensWithBalance = useMemo(
 		() =>
 			Object.values(balances[1] || [])
+				.filter(({address}) => {
+					return !isEthAddress(address);
+				})
 				.filter(({address, chainID}) => {
 					return getBalance({address, chainID}).raw > 0n;
 				})
@@ -41,7 +53,7 @@ export default function Home(): ReactElement {
 
 	const handleSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
 		e.preventDefault();
-		const formPool = selectedVaultAddress;
+		const formPool = selectedPoolAddress;
 		const formToken = selectedTokenAddress;
 
 		if (isZeroAddress(formPool) || isZeroAddress(formToken)) {
@@ -139,7 +151,6 @@ export default function Home(): ReactElement {
 		return (
 			<button
 				type={'submit'}
-				onClick={() => {}}
 				disabled={
 					!provider ||
 					toBigInt(amount?.raw) === 0n ||
@@ -187,7 +198,7 @@ export default function Home(): ReactElement {
 									{'Select pool'}
 								</label>
 								<PoolsPopoverSelector
-									onSelect={vaultAddress => set_selectedVaultAddress(vaultAddress)}
+									onSelect={poolAddress => set_selectedPoolAddress(poolAddress)}
 									options={POOLS_LIST}
 								/>
 							</div>

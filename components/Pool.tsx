@@ -53,7 +53,6 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElemen
 	 *************************************************************************/
 	const refreshPoolData = useAsyncTrigger(async () => {
 		nonce;
-		console.log('refresh pool data');
 		const [_stakingTotalSupply, _stakingBalanceOf, _tokenBalanceOf, _vaultPPS, ..._stakingRewardTokens] =
 			await readContracts({
 				allowFailure: true,
@@ -126,7 +125,6 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElemen
 	 *************************************************************************/
 	const refreshRewardsData = useAsyncTrigger(async () => {
 		nonce;
-		console.log('refreshRewardsData');
 		if (poolData.stakingRewardTokens.length === 0) {
 			set_rewardsData([]);
 		}
