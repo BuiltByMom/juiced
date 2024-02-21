@@ -35,7 +35,7 @@ function Home(): ReactElement {
 									'h-12 w-full md:w-[200px] rounded-lg border-2 border-neutral-900 text-center',
 									'bg-yellow hover:bg-yellowHover transition-colors'
 								)}>
-								<b className={'text-nowrap'}>{'Go to pools'}</b>
+								<b className={'text-nowrap'}>{'Go to Pools'}</b>
 							</button>
 						</Link>
 						<Link href={'/incentivise'}>
