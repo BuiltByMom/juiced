@@ -28,6 +28,7 @@ import {ImageWithFallback} from '@common/ImageWithFallback';
 
 import type {TNormalizedBN, TPrices} from '@builtbymom/web3/types';
 import type {TPoolData, TPoolListItem, TRewardData} from '@utils/types';
+import {toSafeChainID} from '@utils/helpers';
 
 export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElement {
 	const {registerNewPool} = usePools();
@@ -301,7 +302,9 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElemen
 							alt={''}
 							width={56}
 							height={56}
-							src={`${process.env.SMOL_ASSETS_URL}/token/${props.pool.chainID}/${props.pool.tokenAddress}/logo-128.png`}
+							src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(props.pool.chainID)}/${
+								props.pool.tokenAddress
+							}/logo-128.png`}
 							className={'size-14'}
 						/>
 					</div>

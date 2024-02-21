@@ -1,4 +1,4 @@
-import {formatPercent, handleInputChangeValue, toBigInt, toNormalizedBN} from '@builtbymom/web3/utils';
+import {handleInputChangeValue, toBigInt, toNormalizedBN} from '@builtbymom/web3/utils';
 
 import type {ChangeEvent} from 'react';
 import type {TNormalizedBN} from '@builtbymom/web3/types';
@@ -8,11 +8,6 @@ export function toSafeChainID(chainID: number): number {
 		return 1;
 	}
 	return chainID;
-}
-
-export function getVaultAPR(vault: any): string {
-	vault;
-	return formatPercent(0.42);
 }
 
 export function onInput(

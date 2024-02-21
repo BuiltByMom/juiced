@@ -189,7 +189,7 @@ export default function DepositTab(): ReactElement {
 	const [amount, set_amount] = useState<TNormalizedBN | undefined>(undefined);
 	const [depositStatus, set_depositStatus] = useState(defaultTxStatus);
 
-	const {data: balanceOfWETH} = useContractRead({
+	const {data: balanceOfWETH, refetch: refreshWETH} = useContractRead({
 		abi: abi,
 		chainId: chainID,
 		address: WETH,
@@ -200,7 +200,7 @@ export default function DepositTab(): ReactElement {
 		}
 	});
 
-	const {data: balanceOfEth} = useBalance({chainId: chainID, address: address});
+	const {data: balanceOfEth, refetch: refreshETH} = useBalance({chainId: chainID, address: address});
 
 	const onWrapEth = useCallback(async (): Promise<void> => {
 		const result = await depositETH({
@@ -212,8 +212,10 @@ export default function DepositTab(): ReactElement {
 		});
 		if (result.isSuccessful) {
 			set_amount(undefined);
+			refreshWETH();
+			refreshETH();
 		}
-	}, [provider, amount?.raw, chainID]);
+	}, [provider, amount?.raw, chainID, refreshWETH, refreshETH]);
 
 	return (
 		<div className={'mx-auto grid w-full max-w-6xl grid-cols-1 gap-10'}>
