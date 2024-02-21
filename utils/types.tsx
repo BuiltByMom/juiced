@@ -1,41 +1,36 @@
 import type {TAddress, TNormalizedBN} from '@builtbymom/web3/types';
 
-export type TVaultListItem = {
+export type TPoolListItem = {
 	name: string;
 	tokenSymbol: string;
-	rewardSymbol: string;
+	poolName: string;
 	decimals: number;
 	chainID: number;
 	vaultAddress: TAddress;
 	tokenAddress: TAddress;
 	stakingAddress: TAddress;
-	rewardAddress: TAddress;
-	autoCompoundingAddress: TAddress;
 };
 
-export type TPriceData = {
-	underlyingToken: TNormalizedBN;
-	vaultToken: TNormalizedBN;
-	rewardToken: TNormalizedBN;
+export type TPoolData = {
+	stakingTotalSupply: TNormalizedBN;
+	stakingBalanceOf: TNormalizedBN;
+	stakingRewardTokens: TAddress[];
+	tokenBalanceOf: TNormalizedBN;
+	vaultPPS: TNormalizedBN;
 };
 
-export type TVaultData = TVaultListItem & {
-	onChainData:
-		| {
-				totalVaultSupply: TNormalizedBN;
-				vaultBalanceOf: TNormalizedBN;
-				tokenBalanceOf: TNormalizedBN;
-				totalStakingSupply: TNormalizedBN;
-				stakingBalanceOf: TNormalizedBN;
-				rewardEarned: TNormalizedBN;
-				vaultPricePerShare: TNormalizedBN;
-				autoCompoundingVaultPricePerShare: TNormalizedBN;
-
-				autoCoumpoundingVaultSupply: TNormalizedBN;
-				autoCoumpoundingVaultBalance: TNormalizedBN;
-				weeklyStakingRewards: number;
-		  }
-		| undefined;
-	prices: TPriceData | undefined;
-	autoCompoundingAPR: number;
+export type TRewardData = {
+	rewardTokenAddress: TAddress;
+	rewardTokenSymbol: string;
+	rewardTokenDecimals: number;
+	rewardsPerWeek: number;
+	rewardEarned: TNormalizedBN;
+	rewardData: {
+		rewardsDistributor: TAddress;
+		rewardsDuration: bigint;
+		periodFinish: bigint;
+		rewardRate: TNormalizedBN;
+		lastUpdateTime: bigint;
+		rewardPerTokenStored: TNormalizedBN;
+	};
 };

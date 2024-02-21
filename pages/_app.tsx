@@ -90,7 +90,7 @@ function MyApp({Component, ...props}: AppProps): ReactElement {
 						}
 					}
 				}}
-				position={'top-left'}
+				position={'top-right'}
 			/>
 		</>
 	);

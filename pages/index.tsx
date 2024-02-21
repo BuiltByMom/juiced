@@ -1,6 +1,6 @@
 import React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
+import {HeroLottie} from 'components/HeroLottie';
 import {cl} from '@builtbymom/web3/utils';
 
 import type {ReactElement} from 'react';
@@ -15,13 +15,7 @@ function Home(): ReactElement {
 					</h1>
 				</div>
 				<div className={'border-y-4 border-neutral-800'}>
-					<Image
-						alt={'Juice'}
-						className={'w-full'}
-						src={'/hero.png'}
-						width={1200}
-						height={400}
-					/>
+					<HeroLottie />
 				</div>
 				<div className={'px-4 py-6 md:px-8'}>
 					<div className={'pl-0 md:pl-2'}>

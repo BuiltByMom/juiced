@@ -3,7 +3,9 @@ import {handleTx, toWagmiProvider} from '@builtbymom/web3/utils/wagmi';
 import {erc20ABI, readContract} from '@wagmi/core';
 import {MAX_UINT_256} from '@yearn-finance/web-lib/utils/constants';
 
+import {YVAULT_STAKING_ABI} from './abi/yVaultStaking.abi';
 import {YVAULT_V3_ABI} from './abi/yVaultV3.abi';
+import {ZAP_ABI} from './abi/zap.abi';
 
 import type {Connector} from 'wagmi';
 import type {TAddress} from '@builtbymom/web3/types';
@@ -132,4 +134,86 @@ export async function depositERC20(props: TDepositERC20Args): Promise<TTxRespons
 			args: [props.amount, wagmiProvider.address]
 		}
 	);
+}
+
+/* 🔵 - Yearn Finance **********************************************************
+ ** exit is a _WRITE_ function that withdraw all staked ERC20 tokens from a
+ ** staking contract, and claims any rewards.
+ **
+ ** @app - Vaults
+ ******************************************************************************/
+type TExit = TWriteTransaction;
+export async function exit(props: TExit): Promise<TTxResponse> {
+	assert(props.connector, 'No connector');
+	assertAddress(props.contractAddress, 'contractAddress');
+
+	return await handleTx(props, {
+		address: props.contractAddress,
+		abi: YVAULT_STAKING_ABI,
+		functionName: 'exit'
+	});
+}
+
+/* 🔵 - Yearn Finance **********************************************************
+ ** unstakeSome is a _WRITE_ function that withdraw some staked ERC20 tokens
+ ** from a staking contract.
+ **
+ ** @app - Vaults
+ ******************************************************************************/
+type TUnstake = TWriteTransaction & {
+	amount: bigint;
+};
+export async function unstakeSome(props: TUnstake): Promise<TTxResponse> {
+	assert(props.connector, 'No connector');
+	assert(props.amount > 0n, 'Amount is 0');
+	assertAddress(props.contractAddress, 'contractAddress');
+
+	return await handleTx(props, {
+		address: props.contractAddress,
+		abi: YVAULT_STAKING_ABI,
+		functionName: 'withdraw',
+		args: [props.amount]
+	});
+}
+
+/* 🔵 - Yearn Finance **********************************************************
+ ** claimRewards is a _WRITE_ function that claims any rewards from a staking
+ ** contract.
+ **
+ ** @app - Vaults
+ ******************************************************************************/
+type TClaimRewards = TWriteTransaction;
+export async function claimRewards(props: TClaimRewards): Promise<TTxResponse> {
+	assert(props.connector, 'No connector');
+	assertAddress(props.contractAddress, 'contractAddress');
+
+	return await handleTx(props, {
+		address: props.contractAddress,
+		abi: YVAULT_STAKING_ABI,
+		functionName: 'getReward'
+	});
+}
+
+/* 🔵 - Yearn Finance **********************************************************
+ ** ZapIn is a _WRITE_ function that allows a user to deposit a token into an
+ ** earning position directly.
+ **
+ ** @app - Vaults
+ ******************************************************************************/
+type TZapIn = TWriteTransaction & {
+	amount: bigint;
+	vaultAddress: TAddress;
+};
+export async function zapIn(props: TZapIn): Promise<TTxResponse> {
+	assert(props.connector, 'No connector');
+	assertAddress(props.contractAddress, 'contractAddress');
+	assertAddress(props.vaultAddress, 'vaultAddress');
+	assert(props.amount > 0n, 'Amount is 0');
+
+	return await handleTx(props, {
+		address: props.contractAddress,
+		abi: ZAP_ABI,
+		functionName: 'zapIn',
+		args: [props.vaultAddress, props.amount]
+	});
 }
