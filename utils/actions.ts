@@ -235,6 +235,8 @@ type TAddIncentiveArgs = TWriteTransaction & {
 };
 export async function addIncentive(props: TAddIncentiveArgs): Promise<TTxResponse> {
 	assertAddress(props.contractAddress);
+	assertAddress(props.token);
+	assertAddress(props.pool);
 	assert(props.amount > 0n, 'Amount is 0');
 	assert(props.connector, 'No connector');
 
