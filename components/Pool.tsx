@@ -220,6 +220,9 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElemen
 	 ** overloading the UI logic part.
 	 *************************************************************************/
 	const incentiveListString = useMemo(() => {
+		if (poolData.stakingRewardTokens.length === 0) {
+			return 'N/A';
+		}
 		return rewardsData
 			.map(
 				reward =>
@@ -228,7 +231,7 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElemen
 					})} ${reward.rewardTokenSymbol}`
 			)
 			.join(' + ');
-	}, [rewardsData]);
+	}, [poolData.stakingRewardTokens.length, rewardsData]);
 
 	/**************************************************************************
 	 ** Compute the total value locked in the pool as a simple number that can
