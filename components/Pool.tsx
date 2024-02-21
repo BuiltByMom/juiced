@@ -23,12 +23,12 @@ import {IconLink} from '@icons/IconLink';
 import {useIntervalEffect} from '@react-hookz/web';
 import {YVAULT_STAKING_ABI} from '@utils/abi/yVaultStaking.abi';
 import {YVAULT_V3_ABI} from '@utils/abi/yVaultV3.abi';
+import {toSafeChainID} from '@utils/helpers';
 import {Counter} from '@common/Counter';
 import {ImageWithFallback} from '@common/ImageWithFallback';
 
 import type {TNormalizedBN, TPrices} from '@builtbymom/web3/types';
 import type {TPoolData, TPoolListItem, TRewardData} from '@utils/types';
-import {toSafeChainID} from '@utils/helpers';
 
 export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElement {
 	const {registerNewPool} = usePools();
