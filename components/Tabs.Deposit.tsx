@@ -171,6 +171,7 @@ export function DepositTab(props: {
 				{hasAllowance ? renderDepositButton() : renderApproveButton()}
 			</div>
 			<button
+				type={'button'}
 				suppressHydrationWarning
 				disabled={!props.poolData?.tokenBalanceOf || props.poolData?.tokenBalanceOf.raw === 0n}
 				onClick={() => set_amount(props.poolData?.tokenBalanceOf || zeroNormalizedBN)}
