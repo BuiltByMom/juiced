@@ -5,9 +5,9 @@ import type {TPoolListItem} from './types';
 
 export const POOLS_LIST: TPoolListItem[] = [
 	{
-		name: 'wETH',
+		name: 'WETH',
 		poolName: 'apxETH / WETH',
-		tokenSymbol: 'wETH',
+		tokenSymbol: 'WETH',
 		decimals: 18,
 		chainID: 1,
 		poolAddress: toAddress('0x1eea11c09eb446261739bbd1315992c3632960df'),
@@ -16,14 +16,92 @@ export const POOLS_LIST: TPoolListItem[] = [
 		stakingAddress: toAddress('0x05a6344E69B66cb9d3E4eDaf6f9aA32223942457')
 	},
 	{
-		name: 'wETH',
-		poolName: 'WSTETH / WETH',
-		tokenSymbol: 'wETH',
+		name: 'WETH',
+		poolName: 'wstETH / WETH',
+		tokenSymbol: 'WETH',
 		decimals: 18,
 		chainID: 1,
 		poolAddress: zeroAddress,
 		vaultAddress: toAddress('0x91603C7fb539f2DA2da93Ba6Bec696A47e46bBA2'),
 		tokenAddress: toAddress('0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'),
 		stakingAddress: toAddress('0xF85128a6784d25EEE893923e239901ba04d623ff')
-	}
+	},
+	{
+		name: 'WETH',
+		poolName: 'mevETH / WETH',
+		tokenSymbol: 'WETH',
+		decimals: 18,
+		chainID: 1,
+		poolAddress: zeroAddress,
+		vaultAddress: toAddress('0x5b88a0DDf1Ca18E50E7A7Cd86EEe441ae7d51eB5'),
+		tokenAddress: toAddress('0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'),
+		stakingAddress: toAddress('0xC8b003a10A2e527be57491B7961930AE6f25b0Ad')
+	},
+	{
+		name: 'WETH',
+		poolName: 'xETH / WETH',
+		tokenSymbol: 'WETH',
+		decimals: 18,
+		chainID: 1,
+		poolAddress: zeroAddress,
+		vaultAddress: toAddress('0xFf8b9980fdA386cafAAFaB472963C4Cb5fb8C412'),
+		tokenAddress: toAddress('0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'),
+		stakingAddress: toAddress('0xcb3c41DF00160DE0536D6C4511511d9CE7D943f3')
+	},
+	{
+		name: 'WETH',
+		poolName: 'csETH / WETH',
+		tokenSymbol: 'WETH',
+		decimals: 18,
+		chainID: 1,
+		poolAddress: zeroAddress,
+		vaultAddress: toAddress('0x5ff1bA7273968c4a166CA99D79DF9F9ad712091b'),
+		tokenAddress: toAddress('0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'),
+		stakingAddress: toAddress('0xAD41e289F7824B0B333E8d6784D48FE1446af0dd')
+	},
+	{
+		name: 'WETH',
+		poolName: 'dETH / WETH',
+		tokenSymbol: 'WETH',
+		decimals: 18,
+		chainID: 1,
+		poolAddress: zeroAddress,
+		vaultAddress: toAddress('0x9C3a4C14a249504b4CDCf5c27867Be790C92BB05'),
+		tokenAddress: toAddress('0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'),
+		stakingAddress: toAddress('0x9B5E902723FE034E3d32fE4f35285936582eB141')
+	},
+	{
+		name: 'WETH',
+		poolName: 'uniETH / WETH',
+		tokenSymbol: 'WETH',
+		decimals: 18,
+		chainID: 1,
+		poolAddress: zeroAddress,
+		vaultAddress: toAddress('0x2c517bF1Db472ab1D65f0d776b7D947986C76ECf'),
+		tokenAddress: toAddress('0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'),
+		stakingAddress: toAddress('0xf3c1f681e974144880dCc5E3A41806AEA88aae8E')
+	},
+	{
+		name: 'WETH',
+		poolName: 'mpETH / WETH',
+		tokenSymbol: 'WETH',
+		decimals: 18,
+		chainID: 1,
+		poolAddress: zeroAddress,
+		vaultAddress: toAddress('0xE7E1043eA932DBAA7De79450824a92f40481c82b'),
+		tokenAddress: toAddress('0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'),
+		stakingAddress: toAddress('0x011870D9bB22f529c91923D4DEe9A7a7B223C995')
+	},
+	{
+		name: 'WETH',
+		poolName: 'ezETH / WETH',
+		tokenSymbol: 'WETH',
+		decimals: 18,
+		chainID: 1,
+		poolAddress: zeroAddress,
+		vaultAddress: toAddress('0xF543Fb92a316885f345319257efb3b444Dcb5284'),
+		tokenAddress: toAddress('0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'),
+		stakingAddress: toAddress('0x191EF10B5981a0C3d967DAA04bD5cF6d3804090b')
+	},
+];
 ];
