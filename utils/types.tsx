@@ -3,6 +3,7 @@ import type {TAddress, TNormalizedBN} from '@builtbymom/web3/types';
 export type TPoolListItem = {
 	name: string;
 	tokenSymbol: string;
+	poolName: string;
 	decimals: number;
 	chainID: number;
 	vaultAddress: TAddress;
@@ -14,6 +15,7 @@ export type TPoolData = {
 	stakingTotalSupply: TNormalizedBN;
 	stakingBalanceOf: TNormalizedBN;
 	stakingRewardTokens: TAddress[];
+	tokenBalanceOf: TNormalizedBN;
 	vaultPPS: TNormalizedBN;
 };
 

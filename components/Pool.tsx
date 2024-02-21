@@ -1,11 +1,11 @@
 import {type ReactElement, useMemo, useState} from 'react';
-import {SearchBar} from 'components/SearchBar';
-import {useFetchPrices} from 'hooks/useFetchPrices';
+import {toast} from 'react-hot-toast';
+import {Tabs} from 'components/Tabs';
 import {erc20ABI, readContracts} from 'wagmi';
 import {useWeb3} from '@builtbymom/web3/contexts/useWeb3';
 import {useAsyncTrigger} from '@builtbymom/web3/hooks/useAsyncTrigger';
 import {
-	cl,
+	copyToClipboard,
 	decodeAsAddress,
 	decodeAsBigInt,
 	decodeAsNumber,
@@ -18,70 +18,23 @@ import {
 	toNormalizedBN,
 	zeroNormalizedBN
 } from '@builtbymom/web3/utils';
+import {IconLink} from '@icons/IconLink';
 import {useIntervalEffect} from '@react-hookz/web';
 import {YVAULT_STAKING_ABI} from '@utils/abi/yVaultStaking.abi';
 import {YVAULT_V3_ABI} from '@utils/abi/yVaultV3.abi';
-import {POOLS_LIST} from '@utils/pools';
 import {Counter} from '@common/Counter';
 import {ImageWithFallback} from '@common/ImageWithFallback';
 
-import type {TQuery} from 'components/SearchBar';
 import type {TNormalizedBN, TPrices} from '@builtbymom/web3/types';
 import type {TPoolData, TPoolListItem, TRewardData} from '@utils/types';
 
-export function Tabs(): ReactElement {
-	const [selectedTab, set_selectedTab] = useState<number>(0);
-
-	return (
-		<div className={cl('relative border-2 rounded-2xl border-neutral-900 overflow-hidden bg-orange')}>
-			<div className={'grid grid-cols-3'}>
-				<button
-					onClick={() => set_selectedTab(0)}
-					className={cl(
-						'flex space-x-2 items-center justify-center',
-						'w-full rounded-tl-none rounded-bl-none rounded-tr-none border-b-2 border-r-2 rounded-2xl py-2',
-						selectedTab === 0 ? 'bg-orange border-transparent' : 'bg-beige border-neutral-900',
-						selectedTab === 1 ? '' : 'rounded-br-none'
-					)}>
-					<b className={'text-lg text-neutral-900'}>{'Deposit'}</b>
-				</button>
-				<button
-					onClick={() => set_selectedTab(1)}
-					className={cl(
-						'flex space-x-2 items-center justify-center',
-						'w-full rounded-tl-none rounded-tr-none border-b-2 rounded-2xl py-2',
-						selectedTab === 0 ? 'border-l-2 rounded-br-none' : 'border-r-2 rounded-bl-none',
-						selectedTab === 1 ? 'bg-orange border-transparent' : 'bg-beige border-neutral-900'
-					)}>
-					<b className={'text-lg text-neutral-900'}>{'Withdraw'}</b>
-				</button>
-				<button
-					onClick={() => set_selectedTab(2)}
-					className={cl(
-						'flex space-x-2 items-center justify-center',
-						'w-full rounded-br-none rounded-tl-none rounded-tr-none border-b-2 border-l-2 py-2 rounded-2xl',
-						selectedTab === 1 ? '' : 'rounded-bl-none',
-						selectedTab === 2 ? 'bg-orange border-transparent' : 'bg-beige border-neutral-900'
-					)}>
-					<b className={'text-lg text-neutral-900'}>{'Claim'}</b>
-				</button>
-			</div>
-
-			<div className={'p-4'}>
-				{selectedTab === 0 ? <h1>{'Deposit'}</h1> : null}
-				{selectedTab === 1 ? <h1>{'Withdraw'}</h1> : null}
-				{selectedTab === 2 ? <h1>{'Claim'}</h1> : null}
-			</div>
-		</div>
-	);
-}
-
-function PoolItem(props: {prices: TPrices; pool: TPoolListItem}): ReactElement {
+export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElement {
 	const {address} = useWeb3();
 	const [poolData, set_poolData] = useState<TPoolData>({
 		stakingTotalSupply: zeroNormalizedBN,
 		stakingBalanceOf: zeroNormalizedBN,
 		vaultPPS: zeroNormalizedBN,
+		tokenBalanceOf: zeroNormalizedBN,
 		stakingRewardTokens: []
 	});
 	const [rewardsData, set_rewardsData] = useState<TRewardData[]>([]);
@@ -95,42 +48,49 @@ function PoolItem(props: {prices: TPrices; pool: TPoolListItem}): ReactElement {
 	 ** We cannot use the useContractReads hook directly, as we need to fetch
 	 ** multiple pieces of data from the same contract.
 	 *************************************************************************/
-	// eslint-disable-next-line unused-imports/no-unused-vars, @typescript-eslint/no-unused-vars
 	const refreshPoolData = useAsyncTrigger(async () => {
-		const [_stakingTotalSupply, _stakingBalanceOf, _vaultPPS, ..._stakingRewardTokens] = await readContracts({
-			allowFailure: true,
-			contracts: [
-				{
-					abi: YVAULT_STAKING_ABI,
-					chainId: props.pool.chainID,
-					address: props.pool.stakingAddress,
-					functionName: 'totalSupply'
-				},
-				{
-					abi: YVAULT_STAKING_ABI,
-					chainId: props.pool.chainID,
-					address: props.pool.stakingAddress,
-					functionName: 'balanceOf',
-					args: [toAddress(address)]
-				},
-				{
-					abi: YVAULT_V3_ABI,
-					chainId: props.pool.chainID,
-					address: props.pool.vaultAddress,
-					functionName: 'pricePerShare'
-				},
-				...[0n, 1n, 2n].map(i => ({
-					abi: YVAULT_STAKING_ABI,
-					chainId: props.pool.chainID,
-					address: props.pool.stakingAddress,
-					functionName: 'rewardTokens',
-					args: [i]
-				}))
-			]
-		});
-		console.log(_stakingTotalSupply, _stakingBalanceOf, _stakingRewardTokens);
+		const [_stakingTotalSupply, _stakingBalanceOf, _tokenBalanceOf, _vaultPPS, ..._stakingRewardTokens] =
+			await readContracts({
+				allowFailure: true,
+				contracts: [
+					{
+						abi: YVAULT_STAKING_ABI,
+						chainId: props.pool.chainID,
+						address: props.pool.stakingAddress,
+						functionName: 'totalSupply'
+					},
+					{
+						abi: YVAULT_STAKING_ABI,
+						chainId: props.pool.chainID,
+						address: props.pool.stakingAddress,
+						functionName: 'balanceOf',
+						args: [toAddress(address)]
+					},
+					{
+						abi: erc20ABI,
+						chainId: props.pool.chainID,
+						address: props.pool.tokenAddress,
+						functionName: 'balanceOf',
+						args: [toAddress(address)]
+					},
+					{
+						abi: YVAULT_V3_ABI,
+						chainId: props.pool.chainID,
+						address: props.pool.vaultAddress,
+						functionName: 'pricePerShare'
+					},
+					...[0n, 1n, 2n].map(i => ({
+						abi: YVAULT_STAKING_ABI,
+						chainId: props.pool.chainID,
+						address: props.pool.stakingAddress,
+						functionName: 'rewardTokens',
+						args: [i]
+					}))
+				]
+			});
 		const stakingTotalSupply = toNormalizedBN(decodeAsBigInt(_stakingTotalSupply), props.pool.decimals);
 		const stakingBalanceOf = toNormalizedBN(decodeAsBigInt(_stakingBalanceOf), props.pool.decimals);
+		const tokenBalanceOf = toNormalizedBN(decodeAsBigInt(_tokenBalanceOf), props.pool.decimals);
 		const vaultPPS = toNormalizedBN(decodeAsBigInt(_vaultPPS), props.pool.decimals);
 		const stakingRewardTokens = _stakingRewardTokens
 			.map(rewardToken => decodeAsAddress(rewardToken))
@@ -138,11 +98,19 @@ function PoolItem(props: {prices: TPrices; pool: TPoolListItem}): ReactElement {
 
 		set_poolData({
 			stakingTotalSupply,
-			stakingBalanceOf,
+			stakingBalanceOf: isZeroAddress(address) ? zeroNormalizedBN : stakingBalanceOf,
 			stakingRewardTokens,
+			tokenBalanceOf: isZeroAddress(address) ? zeroNormalizedBN : tokenBalanceOf,
 			vaultPPS
 		});
-	}, [address, props.pool.chainID, props.pool.decimals, props.pool.stakingAddress, props.pool.vaultAddress]);
+	}, [
+		address,
+		props.pool.chainID,
+		props.pool.decimals,
+		props.pool.stakingAddress,
+		props.pool.tokenAddress,
+		props.pool.vaultAddress
+	]);
 
 	/**************************************************************************
 	 ** Once we have the poolData, we can now grab the rewardsData. In order to
@@ -150,9 +118,8 @@ function PoolItem(props: {prices: TPrices; pool: TPoolListItem}): ReactElement {
 	 **
 	 ** Thanks to `nonce`, this effect will be triggered every 7 seconds.
 	 *************************************************************************/
-	// eslint-disable-next-line unused-imports/no-unused-vars, @typescript-eslint/no-unused-vars
 	const refreshRewardsData = useAsyncTrigger(async () => {
-		console.log('refresh');
+		nonce;
 		if (poolData.stakingRewardTokens.length === 0) {
 			set_rewardsData([]);
 		}
@@ -226,7 +193,14 @@ function PoolItem(props: {prices: TPrices; pool: TPoolListItem}): ReactElement {
 		}
 
 		set_rewardsData(rewardsDataChunks);
-	}, [address, poolData.stakingRewardTokens, props.pool.chainID, props.pool.decimals, props.pool.stakingAddress]);
+	}, [
+		address,
+		poolData.stakingRewardTokens,
+		props.pool.chainID,
+		props.pool.decimals,
+		props.pool.stakingAddress,
+		nonce
+	]);
 
 	/**************************************************************************
 	 ** Converts the deposited shares into the underlying token:
@@ -257,6 +231,15 @@ function PoolItem(props: {prices: TPrices; pool: TPoolListItem}): ReactElement {
 	}, [rewardsData]);
 
 	/**************************************************************************
+	 ** Compute the total value locked in the pool as a simple number that can
+	 ** be displayed to the user.
+	 *************************************************************************/
+	const totalPoolSupply = useMemo((): number => {
+		const tokenPrice = props?.prices?.[props.pool.tokenAddress] || 0;
+		return poolData.stakingTotalSupply.normalized * toNormalizedBN(tokenPrice, 6).normalized;
+	}, [poolData.stakingTotalSupply.normalized, props.pool.tokenAddress, props?.prices]);
+
+	/**************************************************************************
 	 ** Compute the total value of the incentives for the pool as a simple
 	 ** number that can be displayed to the user.
 	 *************************************************************************/
@@ -285,28 +268,37 @@ function PoolItem(props: {prices: TPrices; pool: TPoolListItem}): ReactElement {
 		return sum;
 	}, [props.prices, rewardsData, address]);
 
-	// TODO: Unused function, but should be used after an onchain Action (deposit, withdraw, claim) to update the UI
-	// refreshRewardsData
-	// refreshPoolData
-
 	/**************************************************************************
 	 ** UI
 	 *************************************************************************/
 	return (
-		<div className={'flex flex-col gap-8 rounded-lg border-4 border-neutral-900 bg-beige px-9 py-8'}>
-			<div className={'flex items-center gap-4'}>
-				<div className={'flex'}>
-					<ImageWithFallback
-						alt={'Temp'}
-						width={48}
-						height={48}
-						src={`${process.env.SMOL_ASSETS_URL}/token/${props.pool.chainID}/${props.pool.tokenAddress}/logo-128.png`}
-						className={'size-8'}
-					/>
+		<div className={'flex flex-col gap-6 rounded-lg border-4 border-neutral-900 bg-beige px-9 py-8'}>
+			<div className={'flex items-center justify-between'}>
+				<div className={'flex items-center gap-4'}>
+					<div className={'flex'}>
+						<ImageWithFallback
+							alt={''}
+							width={56}
+							height={56}
+							src={`${process.env.SMOL_ASSETS_URL}/token/${props.pool.chainID}/${props.pool.tokenAddress}/logo-128.png`}
+							className={'size-14'}
+						/>
+					</div>
+					<div>
+						<h2 className={'text-2xl font-bold'}>{props.pool.name}</h2>
+						<p>{`pool: ${props.pool.poolName}`}</p>
+					</div>
 				</div>
-				<h2 className={'text-2xl font-bold'}>{props.pool.name}</h2>
+				<button
+					onClick={() =>
+						copyToClipboard(`https://juiced.app/pools/${props.pool.stakingAddress}`, () => {
+							toast.success('Pool link copied to clipboard.');
+						})
+					}>
+					<IconLink className={'size-5 -mt-6 text-neutral-400 transition-colors hover:text-neutral-600'} />
+				</button>
 			</div>
-			<div className={'grid grid-cols-2 gap-4 '}>
+			<div className={'grid grid-cols-1 gap-4 mlg:grid-cols-2'}>
 				<section
 					className={
 						'flex flex-col justify-between gap-6 rounded-lg border-2 border-neutral-900 bg-[#FEBC02] p-4'
@@ -321,7 +313,7 @@ function PoolItem(props: {prices: TPrices; pool: TPoolListItem}): ReactElement {
 						<span
 							suppressHydrationWarning
 							className={'text-xs font-normal'}>
-							{incentiveListString}
+							{incentiveListString}&nbsp;
 						</span>
 					</div>
 					<div className={'grid grid-cols-2 gap-8'}>
@@ -329,18 +321,15 @@ function PoolItem(props: {prices: TPrices; pool: TPoolListItem}): ReactElement {
 							<span className={'text-xs'}>{'TVL'}</span>
 							<span
 								suppressHydrationWarning
-								className={'text-2xl'}>
-								{/* TODO: ADD PRICE TO GET TVL */}
-								{formatWithUnit(poolData.stakingTotalSupply.normalized || 0, 2, 2, {
-									locales: ['en-US']
-								})}
+								className={'text-lg'}>
+								{formatWithUnit(totalPoolSupply, 2, 2, {locales: ['en-US']})}
 							</span>
 						</div>
 						<div className={'flex flex-col gap-2 font-bold'}>
 							<span className={'text-xs'}>{'Target LTV'}</span>
 							<span
 								suppressHydrationWarning
-								className={'text-2xl'}>
+								className={'text-lg'}>
 								{/* TODO: NOT DYNAMIC */}
 								{'50%'}
 							</span>
@@ -361,7 +350,7 @@ function PoolItem(props: {prices: TPrices; pool: TPoolListItem}): ReactElement {
 					</div>
 					<div className={'flex flex-col gap-2 font-bold'}>
 						<span className={'text-xs'}>{'Claimable'}</span>
-						<span className={'text-xl'}>
+						<span className={'text-lg'}>
 							{'$'}
 							<Counter
 								value={totalClaimableForUser}
@@ -371,44 +360,14 @@ function PoolItem(props: {prices: TPrices; pool: TPoolListItem}): ReactElement {
 					</div>
 				</section>
 			</div>
-			<Tabs />
-		</div>
-	);
-}
-
-export default function Pools(): ReactElement {
-	const prices = useFetchPrices();
-	const [queryArguments, set_queryArguments] = useState<TQuery>({});
-
-	const poolList = useMemo((): TPoolListItem[] => {
-		if (!queryArguments.initialized) {
-			return [];
-		}
-		if (queryArguments.search) {
-			return POOLS_LIST.filter(pool => pool.name.toLocaleLowerCase().includes(queryArguments.search as string));
-		}
-		if (queryArguments.filter === 'incentive') {
-			console.log('TODO: Sort by incentive');
-			return POOLS_LIST;
-		}
-		return POOLS_LIST;
-	}, [queryArguments]);
-
-	return (
-		<div>
-			<SearchBar
-				queryArguments={queryArguments}
-				onChange={set_queryArguments}
+			<Tabs
+				pool={props.pool}
+				poolData={poolData}
+				rewardsData={rewardsData}
+				onRefreshPoolData={refreshPoolData}
+				onRefreshRewardsData={refreshRewardsData}
 			/>
-			<div className={'mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 md:grid-cols-2'}>
-				{poolList.map(pool => (
-					<PoolItem
-						key={pool.stakingAddress}
-						prices={prices}
-						pool={pool}
-					/>
-				))}
-			</div>
+			<div className={'-my-4 text-xs text-neutral-900'}>{`Contract: ${props.pool.stakingAddress}`}</div>
 		</div>
 	);
 }
