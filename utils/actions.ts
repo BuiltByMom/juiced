@@ -240,8 +240,7 @@ export async function addIncentive(props: TAddIncentiveArgs): Promise<TTxRespons
 	assert(props.amount > 0n, 'Amount is 0');
 	assert(props.connector, 'No connector');
 
-	return await handleTx(
-		{...props},
+	return await handleTx(props,
 		{
 			address: props.contractAddress,
 			abi: INCENTIVE_ABI,
