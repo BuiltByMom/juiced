@@ -21,7 +21,7 @@ export function PoolsPopoverSelector({
 	const [selectedTokenAddress, set_selectedTokenAddress] = useState<TAddress | undefined>(undefined);
 
 	const tokensWithBalance = useMemo(
-		(): TOption[] => options.map((option): TOption => ({value: option.poolAddress, label: option.poolName})),
+		(): TOption[] => options.map((option): TOption => ({value: option.vaultAddress, label: option.poolName})),
 		[options]
 	);
 
