@@ -26,7 +26,7 @@ function PoolByAddress(props: {pageProps: {address: string}}): ReactElement {
 						<Image
 							alt={'Juice'}
 							className={'w-full'}
-							src={'/notfound.png'}
+							src={'/hero.png'}
 							width={1200}
 							height={400}
 						/>

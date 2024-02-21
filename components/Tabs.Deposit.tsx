@@ -15,7 +15,7 @@ import {
 } from '@builtbymom/web3/utils';
 import {defaultTxStatus} from '@builtbymom/web3/utils/wagmi';
 import {IconSpinner} from '@icons/IconSpinner';
-import {approveERC20, depositERC20} from '@utils/actions';
+import {approveERC20, zapIn} from '@utils/actions';
 import {onInput} from '@utils/helpers';
 
 import type {TNormalizedBN} from '@builtbymom/web3/types';
@@ -36,7 +36,7 @@ export function DepositTab(props: {
 		chainId: props.pool.chainID,
 		address: props.pool.tokenAddress,
 		functionName: 'allowance',
-		args: [toAddress(address), props.pool.vaultAddress],
+		args: [toAddress(address), toAddress(process.env.ZAP_IN_ADDRESS)],
 		select(data) {
 			if (isZeroAddress(address) || toBigInt(data) === 0n) {
 				return false;
@@ -50,14 +50,14 @@ export function DepositTab(props: {
 			return;
 		}
 		assert(provider, 'provider');
-		assertAddress(props.pool.vaultAddress, 'props.pool.vaultAddress');
+		assertAddress(toAddress(process.env.ZAP_IN_ADDRESS), 'ZAP_IN_ADDRESS');
 		assertAddress(props.pool.tokenAddress, 'props.pool.tokenAddress');
 
 		const result = await approveERC20({
 			connector: provider,
 			chainID: props.pool.chainID,
 			contractAddress: props.pool.tokenAddress,
-			spenderAddress: props.pool.vaultAddress,
+			spenderAddress: toAddress(process.env.ZAP_IN_ADDRESS),
 			amount: MAX_UINT_256,
 			statusHandler: set_approveStatus,
 			shouldDisplaySuccessToast: false
@@ -70,11 +70,12 @@ export function DepositTab(props: {
 	}, [approveStatus.pending, provider, props, onRefreshAllowance]);
 
 	const onDeposit = useCallback(async (): Promise<void> => {
-		const result = await depositERC20({
+		const result = await zapIn({
 			connector: provider,
 			chainID: props.pool.chainID,
 			amount: toBigInt(amount?.raw),
-			contractAddress: props.pool.vaultAddress,
+			vaultAddress: props.pool.vaultAddress,
+			contractAddress: toAddress(process.env.ZAP_IN_ADDRESS),
 			statusHandler: set_depositStatus
 		});
 		if (result.isSuccessful) {

@@ -5,6 +5,7 @@ import {MAX_UINT_256} from '@yearn-finance/web-lib/utils/constants';
 
 import {YVAULT_STAKING_ABI} from './abi/yVaultStaking.abi';
 import {YVAULT_V3_ABI} from './abi/yVaultV3.abi';
+import {ZAP_ABI} from './abi/zap.abi';
 
 import type {Connector} from 'wagmi';
 import type {TAddress} from '@builtbymom/web3/types';
@@ -190,5 +191,29 @@ export async function claimRewards(props: TClaimRewards): Promise<TTxResponse> {
 		address: props.contractAddress,
 		abi: YVAULT_STAKING_ABI,
 		functionName: 'getReward'
+	});
+}
+
+/* 🔵 - Yearn Finance **********************************************************
+ ** ZapIn is a _WRITE_ function that allows a user to deposit a token into an
+ ** earning position directly.
+ **
+ ** @app - Vaults
+ ******************************************************************************/
+type TZapIn = TWriteTransaction & {
+	amount: bigint;
+	vaultAddress: TAddress;
+};
+export async function zapIn(props: TZapIn): Promise<TTxResponse> {
+	assert(props.connector, 'No connector');
+	assertAddress(props.contractAddress, 'contractAddress');
+	assertAddress(props.vaultAddress, 'vaultAddress');
+	assert(props.amount > 0n, 'Amount is 0');
+
+	return await handleTx(props, {
+		address: props.contractAddress,
+		abi: ZAP_ABI,
+		functionName: 'zapIn',
+		args: [props.vaultAddress, props.amount]
 	});
 }
