@@ -75,6 +75,7 @@ export function WithdrawTab(props: {
 						}}
 					/>
 					<button
+						type={'button'}
 						disabled={!props.poolData?.stakingBalanceOf || props.poolData?.stakingBalanceOf.raw === 0n}
 						onClick={() => {
 							set_amount(actualBalanceInTokenForStaking || zeroNormalizedBN);
