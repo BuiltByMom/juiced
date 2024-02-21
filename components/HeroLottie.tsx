@@ -15,7 +15,7 @@ function HeroLottie(): ReactElement {
 		<motion.div
 			initial={{opacity: 0}}
 			animate={{opacity: 1}}
-			transition={{duration: 0.6}}
+			transition={{duration: 0.2}}
 			className={'h-[397px] bg-blue'}>
 			<Lottie animationData={hero} />
 		</motion.div>
