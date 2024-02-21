@@ -36,7 +36,7 @@ module.exports = phase =>
 		env: {
 			PROJECT_SLUG: 'build_by_mom',
 			JSON_RPC_URL: {
-				1: process.env.RPC_URL_MAINNET,
+				1: "https://rpc.tenderly.co/fork/a999bfb6-f19c-44c8-a12f-9cffe5cfdeb2",
 				10: process.env.RPC_URL_OPTIMISM,
 				137: process.env.RPC_URL_POLYGON,
 				250: process.env.RPC_URL_FANTOM,
