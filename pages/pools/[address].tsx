@@ -46,7 +46,7 @@ function PoolByAddress(props: {pageProps: {address: string}}): ReactElement {
 							<Link href={'/pools'}>
 								<button
 									className={cl(
-										'h-12 w-full md:w-[200px] rounded-lg border-4 border-neutral-900 text-center',
+										'h-12 w-full md:w-[200px] rounded-lg border-2 border-neutral-900 text-center',
 										'bg-yellow hover:bg-yellowHover transition-colors'
 									)}>
 									<b className={'text-nowrap'}>{'Go to pools'}</b>

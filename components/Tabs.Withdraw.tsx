@@ -92,7 +92,7 @@ export function WithdrawTab(props: {
 						toBigInt(amount?.raw) > toBigInt(actualBalanceInTokenForStaking?.raw || 0n)
 					}
 					className={cl(
-						'h-10 w-full md:w-28 rounded-lg border-2 border-neutral-900 text-center',
+						'h-10 w-full md:w-28 md:min-w-28 rounded-lg border-2 border-neutral-900 text-center',
 						'bg-blue hover:bg-blueHover transition-colors font-bold text-sm md:text-base',
 						'focus:ring-transparent focus:!border-neutral-900 relative',
 						'disabled:bg-neutral-300 disabled:cursor-not-allowed disabled:text-neutral-400'

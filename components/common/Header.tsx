@@ -18,8 +18,8 @@ function Header(): ReactElement {
 		{href: '/', label: 'About'},
 		{href: '/pools', label: 'Pools'},
 		{href: '/incentivise', label: 'Incentivise'},
-		{href: '#docs', label: 'Docs', target: '_blank'},
-		{href: '#twitter', label: 'Twitter', target: '_blank'}
+		{href: 'https://docs.juiced.app', label: 'Docs', target: '_blank'},
+		{href: 'https://twitter.com/ajnafi', label: 'Twitter', target: '_blank'}
 	];
 
 	return (

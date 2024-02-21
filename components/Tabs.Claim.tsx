@@ -75,7 +75,7 @@ export function ClaimTab(props: {
 							toBigInt(props.rewardsData[0]?.rewardEarned?.raw || 0n)
 					}
 					className={cl(
-						'h-10 w-full md:w-full rounded-lg border-2 border-neutral-900 text-center',
+						'h-10 w-full md:w-full md:min-w-28 rounded-lg border-2 border-neutral-900 text-center',
 						'bg-blue hover:bg-blueHover transition-colors font-bold text-sm md:text-base',
 						'focus:ring-transparent focus:!border-neutral-900 relative',
 						'disabled:bg-neutral-300 disabled:cursor-not-allowed disabled:text-neutral-400'
@@ -98,7 +98,7 @@ export function ClaimTab(props: {
 							toBigInt(props.rewardsData[0]?.rewardEarned?.raw || 0n)
 					}
 					className={cl(
-						'h-10 w-full md:w-full rounded-lg border-2 border-neutral-900 text-center',
+						'h-10 w-full md:w-full md:min-w-28 rounded-lg border-2 border-neutral-900 text-center',
 						'bg-blue hover:bg-blueHover transition-colors font-bold text-sm md:text-base',
 						'focus:ring-transparent focus:!border-neutral-900 relative',
 						'disabled:bg-neutral-300 disabled:cursor-not-allowed disabled:text-neutral-400'

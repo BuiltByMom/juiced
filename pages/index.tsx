@@ -32,7 +32,7 @@ function Home(): ReactElement {
 						<Link href={'/pools'}>
 							<button
 								className={cl(
-									'h-12 w-full md:w-[200px] rounded-lg border-4 border-neutral-900 text-center',
+									'h-12 w-full md:w-[200px] rounded-lg border-2 border-neutral-900 text-center',
 									'bg-yellow hover:bg-yellowHover transition-colors'
 								)}>
 								<b className={'text-nowrap'}>{'Go to pools'}</b>
@@ -41,7 +41,7 @@ function Home(): ReactElement {
 						<Link href={'/incentivise'}>
 							<button
 								className={cl(
-									'h-12 w-full md:w-[200px] rounded-lg border-4 border-neutral-900 text-center',
+									'h-12 w-full md:w-[200px] rounded-lg border-2 border-neutral-900 text-center',
 									'bg-orange hover:bg-orangeHover transition-colors'
 								)}>
 								<b className={'text-nowrap'}>{'Incentivise'}</b>
@@ -53,7 +53,7 @@ function Home(): ReactElement {
 							rel={'noopener noreferrer'}>
 							<button
 								className={cl(
-									'h-12 w-full md:w-[200px] rounded-lg border-4 border-neutral-900 text-center',
+									'h-12 w-full md:w-[200px] rounded-lg border-2 border-neutral-900 text-center',
 									'bg-blue hover:bg-blueHover transition-colors',
 									'cursor-alias'
 								)}>
