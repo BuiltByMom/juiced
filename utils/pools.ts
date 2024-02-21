@@ -102,6 +102,5 @@ export const POOLS_LIST: TPoolListItem[] = [
 		vaultAddress: toAddress('0xF543Fb92a316885f345319257efb3b444Dcb5284'),
 		tokenAddress: toAddress('0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'),
 		stakingAddress: toAddress('0x191EF10B5981a0C3d967DAA04bD5cF6d3804090b')
-	},
-];
+	}
 ];
