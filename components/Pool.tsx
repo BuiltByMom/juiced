@@ -1,6 +1,7 @@
 import {type ReactElement, useMemo, useState} from 'react';
 import {toast} from 'react-hot-toast';
 import {Tabs} from 'components/Tabs';
+import {usePools} from 'contexts/usePools';
 import {erc20ABI, readContracts} from 'wagmi';
 import {useWeb3} from '@builtbymom/web3/contexts/useWeb3';
 import {useAsyncTrigger} from '@builtbymom/web3/hooks/useAsyncTrigger';
@@ -29,6 +30,7 @@ import type {TNormalizedBN, TPrices} from '@builtbymom/web3/types';
 import type {TPoolData, TPoolListItem, TRewardData} from '@utils/types';
 
 export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElement {
+	const {registerNewPool} = usePools();
 	const {address} = useWeb3();
 	const [poolData, set_poolData] = useState<TPoolData>({
 		stakingTotalSupply: zeroNormalizedBN,
@@ -119,6 +121,8 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElemen
 	 ** Thanks to `nonce`, this effect will be triggered every 7 seconds.
 	 *************************************************************************/
 	const refreshRewardsData = useAsyncTrigger(async () => {
+		console.log('refresh');
+
 		nonce;
 		if (poolData.stakingRewardTokens.length === 0) {
 			set_rewardsData([]);
@@ -163,6 +167,7 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElemen
 
 		const rewardsDataChunks: TRewardData[] = [];
 		for (let i = 0; i < rewardTokensData.length; i += 4) {
+			const rewardTokenAddress = poolData.stakingRewardTokens[i / 4];
 			const rewardTokenSymbol = decodeAsString(rewardTokensData[i]);
 			const rewardTokenDecimals = decodeAsNumber(rewardTokensData[i + 1]);
 			const rewardEarned = toNormalizedBN(decodeAsBigInt(rewardTokensData[i + 2]), rewardTokenDecimals);
@@ -174,13 +179,15 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElemen
 			const lastUpdateTime = toBigInt(rewardData[4]);
 			const rewardPerTokenStored = toNormalizedBN(toBigInt(rewardData[5]), props.pool.decimals);
 			const rewardsPerWeek = rewardRate.normalized * Number(rewardsDuration);
+			const valuePerWeek = rewardsPerWeek * toNormalizedBN(props.prices[rewardTokenAddress] || 0, 6).normalized;
 
 			rewardsDataChunks.push({
-				rewardTokenAddress: poolData.stakingRewardTokens[i / 4],
+				rewardTokenAddress: rewardTokenAddress,
 				rewardTokenSymbol: rewardTokenSymbol,
 				rewardTokenDecimals: rewardTokenDecimals,
 				rewardEarned: rewardEarned,
 				rewardsPerWeek: rewardsPerWeek,
+				valuePerWeek: valuePerWeek,
 				rewardData: {
 					rewardsDistributor,
 					rewardsDuration,
@@ -193,13 +200,26 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElemen
 		}
 
 		set_rewardsData(rewardsDataChunks);
+		registerNewPool({
+			...props.pool,
+			stakingTotalSupply: poolData.stakingTotalSupply,
+			stakingBalanceOf: poolData.stakingBalanceOf,
+			stakingRewardTokens: poolData.stakingRewardTokens,
+			tokenBalanceOf: poolData.tokenBalanceOf,
+			vaultPPS: poolData.vaultPPS,
+			rewardsData: rewardsDataChunks
+		});
 	}, [
-		address,
+		nonce,
 		poolData.stakingRewardTokens,
-		props.pool.chainID,
-		props.pool.decimals,
-		props.pool.stakingAddress,
-		nonce
+		poolData.stakingTotalSupply,
+		poolData.stakingBalanceOf,
+		poolData.tokenBalanceOf,
+		poolData.vaultPPS,
+		registerNewPool,
+		props.pool,
+		props.prices,
+		address
 	]);
 
 	/**************************************************************************

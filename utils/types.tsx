@@ -24,6 +24,7 @@ export type TRewardData = {
 	rewardTokenSymbol: string;
 	rewardTokenDecimals: number;
 	rewardsPerWeek: number;
+	valuePerWeek: number;
 	rewardEarned: TNormalizedBN;
 	rewardData: {
 		rewardsDistributor: TAddress;
@@ -34,3 +35,5 @@ export type TRewardData = {
 		rewardPerTokenStored: TNormalizedBN;
 	};
 };
+
+export type TPool = TPoolListItem & TPoolData & {rewardsData: TRewardData[]};

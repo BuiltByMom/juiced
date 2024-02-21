@@ -1,14 +1,15 @@
 import {type ReactElement, useMemo, useState} from 'react';
 import {Pool} from 'components/Pool';
 import {SearchBar} from 'components/SearchBar';
+import {usePools} from 'contexts/usePools';
 import {useFetchPrices} from 'hooks/useFetchPrices';
-import {POOLS_LIST} from '@utils/pools';
 
 import type {TQuery} from 'components/SearchBar';
 import type {TPoolListItem} from '@utils/types';
 
 export default function Pools(): ReactElement {
 	const prices = useFetchPrices();
+	const {listPools} = usePools();
 	const [queryArguments, set_queryArguments] = useState<TQuery>({});
 
 	const poolList = useMemo((): TPoolListItem[] => {
@@ -16,14 +17,17 @@ export default function Pools(): ReactElement {
 			return [];
 		}
 		if (queryArguments.search) {
-			return POOLS_LIST.filter(pool => pool.name.toLocaleLowerCase().includes(queryArguments.search as string));
+			return listPools().filter(pool => pool.name.toLocaleLowerCase().includes(queryArguments.search as string));
 		}
-		if (queryArguments.filter === 'incentive') {
-			console.log('TODO: Sort by incentive');
-			return POOLS_LIST;
+		if (queryArguments.filter === 'incentive' || queryArguments.filter === undefined) {
+			return listPools().sort((a, b) => {
+				const sumAIncentives = (a.rewardsData || []).reduce((acc, reward) => acc + reward.valuePerWeek, 0);
+				const sumBIncentives = (b.rewardsData || []).reduce((acc, reward) => acc + reward.valuePerWeek, 0);
+				return sumBIncentives - sumAIncentives;
+			});
 		}
-		return POOLS_LIST;
-	}, [queryArguments]);
+		return listPools();
+	}, [listPools, queryArguments]);
 
 	return (
 		<div>
