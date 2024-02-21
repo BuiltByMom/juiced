@@ -31,7 +31,7 @@ export default function Pools(): ReactElement {
 				queryArguments={queryArguments}
 				onChange={set_queryArguments}
 			/>
-			<div className={'mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 lg:grid-cols-2'}>
+			<div className={'mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 lg:grid-cols-2'}>
 				{poolList.map(pool => (
 					<Pool
 						key={pool.stakingAddress}
