@@ -3,21 +3,23 @@ import toast from 'react-hot-toast';
 import {erc20ABI, useContractRead} from 'wagmi';
 import useWallet from '@builtbymom/web3/contexts/useWallet';
 import {useWeb3} from '@builtbymom/web3/contexts/useWeb3';
-import {assert, cl, isZeroAddress, MAX_UINT_256, toAddress, toBigInt} from '@builtbymom/web3/utils';
+import {assert, cl, isZeroAddress, MAX_UINT_256, toAddress, toBigInt, zeroNormalizedBN} from '@builtbymom/web3/utils';
 import {defaultTxStatus} from '@builtbymom/web3/utils/wagmi';
 import {IconSpinner} from '@icons/IconSpinner';
 import {addIncentive, approveERC20} from '@utils/actions';
 import {onInput} from '@utils/helpers';
 import {POOLS_LIST} from '@utils/pools';
+import {PoolsPopoverSelector} from '@common/SelectPopover.Pools';
+import {TokenPopoverSelector} from '@common/SelectPopover.Tokens';
 
 import type {FormEvent, ReactElement} from 'react';
-import type {Address} from 'viem';
 import type {TAddress, TNormalizedBN} from '@builtbymom/web3/types';
 
 export default function Home(): ReactElement {
 	const {balances, getBalance} = useWallet();
 	const {address, provider, chainID} = useWeb3();
-	const [selectedTokenAddress, set_selectedTokenAddress] = useState<Address | undefined>(undefined);
+	const [selectedTokenAddress, set_selectedTokenAddress] = useState<TAddress | undefined>(undefined);
+	const [selectedVaultAddress, set_selectedVaultAddress] = useState<TAddress | undefined>(undefined);
 	const [amount, set_amount] = useState<TNormalizedBN | undefined>(undefined);
 	const [approveStatus, set_approveStatus] = useState(defaultTxStatus);
 	const [addIncentiveStatus, set_addIncentiveStatus] = useState(defaultTxStatus);
@@ -39,12 +41,10 @@ export default function Home(): ReactElement {
 
 	const handleSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
 		e.preventDefault();
-		const form = e.currentTarget as HTMLFormElement;
-		const formData = new FormData(form);
-		const formPool = formData.get('pool') as TAddress;
-		const formToken = formData.get('token') as TAddress;
+		const formPool = selectedVaultAddress;
+		const formToken = selectedTokenAddress;
 
-		if (!formPool || !formToken) {
+		if (isZeroAddress(formPool) || isZeroAddress(formToken)) {
 			return;
 		}
 
@@ -53,8 +53,8 @@ export default function Home(): ReactElement {
 			// TODO: replace with token chain id
 			chainID: chainID,
 			amount: toBigInt(amount?.raw),
-			pool: formPool,
-			token: formToken,
+			pool: toAddress(formPool),
+			token: toAddress(formToken),
 			contractAddress: toAddress(process.env.INCENTIVE_CONTRACT),
 			statusHandler: set_addIncentiveStatus
 		});
@@ -186,19 +186,10 @@ export default function Home(): ReactElement {
 									htmlFor={'pool'}>
 									{'Select pool'}
 								</label>
-								<select
-									name={'pool'}
-									className={
-										'h-10 rounded-lg border-r-8 border-transparent bg-beige p-2 outline outline-neutral-700 focus:outline'
-									}>
-									{POOLS_LIST.map(pool => (
-										<option
-											key={pool.name}
-											value={pool.vaultAddress}>
-											{pool.name}
-										</option>
-									))}
-								</select>
+								<PoolsPopoverSelector
+									onSelect={vaultAddress => set_selectedVaultAddress(vaultAddress)}
+									options={POOLS_LIST}
+								/>
 							</div>
 							<div className={'flex flex-col gap-1'}>
 								<label
@@ -206,30 +197,10 @@ export default function Home(): ReactElement {
 									htmlFor={'token'}>
 									{'Select token to incentivize'}
 								</label>
-								<select
-									name={'token'}
-									onChange={e => set_selectedTokenAddress(e.target.value as Address)}
-									className={
-										'h-10 rounded-lg border-r-8 border-transparent bg-beige p-2 outline outline-neutral-700 focus:outline'
-									}
-									defaultValue={tokensWithBalance?.[0]?.address}>
-									{/* TODO: remove it */}
-									{tokensWithBalance?.length === 0 && (
-										<option
-											value={''}
-											disabled
-											selected>
-											{'No tokens in your wallet'}
-										</option>
-									)}
-									{tokensWithBalance?.map(token => (
-										<option
-											key={token.address}
-											value={token.address}>
-											{token.symbol}
-										</option>
-									))}
-								</select>
+								<TokenPopoverSelector
+									onSelect={tokenAddress => set_selectedTokenAddress(tokenAddress)}
+									options={tokensWithBalance}
+								/>
 							</div>
 							<div className={'flex flex-col gap-1'}>
 								<label
@@ -237,21 +208,32 @@ export default function Home(): ReactElement {
 									htmlFor={'amount'}>
 									{'Amount'}
 								</label>
-								<input
-									id={'amount'}
-									name={'amount'}
-									className={
-										'font-number h-10 w-full overflow-x-scroll rounded-lg bg-beige p-2 font-bold outline outline-neutral-700 scrollbar-none focus:outline'
-									}
-									placeholder={'0.00'}
-									type={'number'}
-									min={0}
-									autoComplete={'off'}
-									value={amount === undefined ? '' : amount.normalized}
-									onChange={e => {
-										set_amount(onInput(e, token?.decimals || 18, token?.balance));
-									}}
-								/>
+								<div
+									className={cl(
+										'h-10 w-full overflow-x-scroll rounded-lg outline-none scrollbar-none',
+										'border-2 border-neutral-900 bg-beige relative px-2',
+										'flex flex-row justify-between items-center gap-4'
+									)}>
+									<input
+										className={cl(
+											'w-full h-full bg-transparent',
+											'h-10 w-full overflow-x-scroll py-4 outline-none scrollbar-none'
+										)}
+										placeholder={'0.00'}
+										type={'number'}
+										min={0}
+										autoComplete={'off'}
+										value={amount === undefined ? '' : amount.normalized}
+										onChange={e => set_amount(onInput(e, token?.decimals || 18, token?.balance))}
+									/>
+									<button
+										type={'button'}
+										disabled={!token?.balance || token?.balance.raw === 0n}
+										onClick={() => set_amount(token?.balance || zeroNormalizedBN)}
+										className={'text-xs font-bold transition-opacity disabled:opacity-40'}>
+										{'Max'}
+									</button>
+								</div>
 							</div>
 						</div>
 						<p className={'text-xs font-bold'}>
