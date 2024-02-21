@@ -1,5 +1,6 @@
 import {assert, assertAddress, toBigInt} from '@builtbymom/web3/utils';
 import {handleTx, toWagmiProvider} from '@builtbymom/web3/utils/wagmi';
+import {INCENTIVE_ABI} from '@utils/abi/incentiveMatcher.abi';
 import {erc20ABI, readContract} from '@wagmi/core';
 import {MAX_UINT_256} from '@yearn-finance/web-lib/utils/constants';
 
@@ -130,6 +131,34 @@ export async function depositERC20(props: TDepositERC20Args): Promise<TTxRespons
 			abi: YVAULT_V3_ABI,
 			functionName: 'deposit',
 			args: [props.amount, wagmiProvider.address]
+		}
+	);
+}
+
+/***********************************************************
+ ** depositERC20 is a _WRITE_ function that deposits an ERC20 token into a
+ ** vault.
+ **
+ ** @app - Vaults
+ ** @param amount - The amount of ERC20 to deposit.
+ ******************************************************************************/
+type TAddIncentiveArgs = TWriteTransaction & {
+	pool: TAddress;
+	token: TAddress;
+	amount: bigint;
+};
+export async function addIncentive(props: TAddIncentiveArgs): Promise<TTxResponse> {
+	assertAddress(props.contractAddress);
+	assert(props.amount > 0n, 'Amount is 0');
+	assert(props.connector, 'No connector');
+
+	return await handleTx(
+		{...props},
+		{
+			address: props.contractAddress,
+			abi: INCENTIVE_ABI,
+			functionName: 'addIncentive',
+			args: [props.pool, props.token, props.amount]
 		}
 	);
 }

@@ -11,6 +11,15 @@ export const POOLS_LIST: TPoolListItem[] = [
 		vaultAddress: toAddress('0xe24BA27551aBE96Ca401D39761cA2319Ea14e3CB'), //yvDAI
 		tokenAddress: toAddress('0x6B175474E89094C44Da98b954EedeAC495271d0F'), //DAI
 		stakingAddress: toAddress('0x54C6b2b293297e65b1d163C3E8dbc45338bfE443') //stakedDAI
+	},
+	{
+		name: 'WETH-Anvil',
+		tokenSymbol: 'WETH',
+		decimals: 18,
+		chainID: 31337,
+		vaultAddress: toAddress('0x1EeA11C09eB446261739bBd1315992C3632960DF'), //yvDAI
+		tokenAddress: toAddress('0x6B175474E89094C44Da98b954EedeAC495271d0F'), //DAI
+		stakingAddress: toAddress('0x54C6b2b293297e65b1d163C3E8dbc45338bfE443') //stakedDAI
 	}
 	// {
 	// 	name: 'DAI',
