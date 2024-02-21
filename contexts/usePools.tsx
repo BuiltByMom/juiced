@@ -5,17 +5,28 @@ import type {TDict} from '@builtbymom/web3/types';
 import type {TPool} from '@utils/types';
 
 export type TPools = {
-	// pools: TDict<TPool>;
 	listPools: () => TPool[];
 	registerNewPool: (pool: TPool) => void;
 };
 
 const defaultProps: TPools = {
-	// pools: {},
 	listPools: () => [],
 	registerNewPool: () => {}
 };
 
+/******************************************************************************
+ ** This ugly code is made to handle async data stuff. The pool elements are
+ ** fetched when the pool card is mounted, meaning we don't have a central point
+ ** to fetch all data, then play with them.
+ ** It's all good, unless you want to compare data together.
+ **
+ ** This bunch of code is used to store stuff in cache when they are made
+ ** available and hook them together so we can use them in the components.
+ ** For ex: we want to sort by TVL. But we don't know the TVL when the pool
+ ** card is mounted. We need to wait for the data to be fetched, then we can
+ ** call `registerNewPool` to store the data in the cache. Then, paf, we can
+ ** sort by TVL.
+ ******************************************************************************/
 const POOLS: TDict<TPool> = POOLS_LIST.reduce((acc, pool) => {
 	acc[pool.stakingAddress] = pool as TPool;
 	return acc;
