@@ -51,7 +51,7 @@ export function Tabs(props: {
 				</button>
 			</div>
 
-			<div className={'p-6'}>
+			<div className={'min-h-[108px] p-6'}>
 				{selectedTab === 0 ? <DepositTab {...props} /> : null}
 				{selectedTab === 1 ? <ClaimTab {...props} /> : null}
 				{selectedTab === 2 ? <WithdrawTab {...props} /> : null}

@@ -38,13 +38,13 @@ function Home(): ReactElement {
 								<b className={'text-nowrap'}>{'Go to Pools'}</b>
 							</button>
 						</Link>
-						<Link href={'/incentivise'}>
+						<Link href={'/incentivize'}>
 							<button
 								className={cl(
 									'h-12 w-full md:w-[200px] rounded-lg border-2 border-neutral-900 text-center',
 									'bg-orange hover:bg-orangeHover transition-colors'
 								)}>
-								<b className={'text-nowrap'}>{'Incentivise'}</b>
+								<b className={'text-nowrap'}>{'Incentivize'}</b>
 							</button>
 						</Link>
 						<Link

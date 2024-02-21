@@ -168,7 +168,7 @@ export default function Home(): ReactElement {
 	return (
 		<div className={'mx-auto w-full max-w-6xl rounded-lg border-4 border-neutral-900 bg-beige'}>
 			<div className={'flex flex-col gap-4 p-10'}>
-				<h1 className={'font-monument text-xl'}>{'Incentives'}</h1>
+				<h1 className={'font-monument text-xl'}>{'Incentivize'}</h1>
 				<p className={'text-lg'}>
 					{
 						'Pick a pool, select your token, input the weekly amount and then kick back and relax, your pool is now juiced. Slurp!'

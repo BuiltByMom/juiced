@@ -15,9 +15,10 @@ function Header(): ReactElement {
 	const {openAccountModal} = useAccountModal();
 
 	const tabs = [
-		{href: '/', label: 'About'},
+		{href: '/', label: 'Home'},
 		{href: '/pools', label: 'Pools'},
-		{href: '/incentivise', label: 'Incentivise'},
+		{href: '/incentivize', label: 'Incentivize'},
+		{href: 'https://juiced.yearn.fi', label: 'Vaults', target: '_blank'},
 		{href: 'https://docs.juiced.app', label: 'Docs', target: '_blank'},
 		{href: 'https://twitter.com/ajnafi', label: 'Twitter', target: '_blank'}
 	];

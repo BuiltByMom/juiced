@@ -1,11 +1,11 @@
 import {type ReactElement, useCallback, useMemo, useState} from 'react';
 import {toast} from 'react-hot-toast';
 import {useWeb3} from '@builtbymom/web3/contexts/useWeb3';
-import {cl, formatAmount, toBigInt, toNormalizedBN, zeroNormalizedBN} from '@builtbymom/web3/utils';
+import {cl, formatAmount, toAddress, toBigInt, toNormalizedBN, zeroNormalizedBN} from '@builtbymom/web3/utils';
 import {defaultTxStatus} from '@builtbymom/web3/utils/wagmi';
 import {IconSpinner} from '@icons/IconSpinner';
-import {unstakeSome} from '@utils/actions';
-import {convertToYVToken, onInput} from '@utils/helpers';
+import {zapOut} from '@utils/actions';
+import {onInput} from '@utils/helpers';
 
 import type {TNormalizedBN} from '@builtbymom/web3/types';
 import type {TPoolData, TPoolListItem} from '@utils/types';
@@ -17,7 +17,7 @@ export function WithdrawTab(props: {
 }): ReactElement {
 	const {provider} = useWeb3();
 	const [amount, set_amount] = useState<TNormalizedBN | undefined>(undefined);
-	const [isMax, set_isMax] = useState(false);
+	const [, set_isMax] = useState(false);
 	const [withdrawStatus, set_withdrawStatus] = useState(defaultTxStatus);
 	const actualBalanceInTokenForStaking = useMemo((): TNormalizedBN => {
 		return toNormalizedBN(
@@ -28,19 +28,12 @@ export function WithdrawTab(props: {
 	}, [props.poolData?.stakingBalanceOf?.raw, props.poolData?.vaultPPS.raw, props.pool.decimals]);
 
 	const onUnstake = useCallback(async (): Promise<void> => {
-		let actualValue = convertToYVToken(
-			amount?.raw || 0n,
-			props.pool.decimals,
-			toBigInt(props.poolData?.vaultPPS.raw)
-		);
-		if (isMax) {
-			actualValue = props.poolData?.stakingBalanceOf || zeroNormalizedBN;
-		}
-		const result = await unstakeSome({
+		const result = await zapOut({
 			connector: provider,
 			chainID: props.pool.chainID,
-			amount: toBigInt(actualValue?.raw),
-			contractAddress: props.pool.stakingAddress,
+			amount: toBigInt(amount?.raw),
+			vaultAddress: props.pool.vaultAddress,
+			contractAddress: toAddress(process.env.ZAP_IN_ADDRESS),
 			statusHandler: set_withdrawStatus
 		});
 		if (result.isSuccessful) {
@@ -48,7 +41,7 @@ export function WithdrawTab(props: {
 			set_amount(undefined);
 			toast.success('You successfully unstaked.');
 		}
-	}, [amount?.raw, isMax, provider, props]);
+	}, [amount?.raw, provider, props]);
 
 	return (
 		<div>

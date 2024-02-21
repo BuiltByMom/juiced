@@ -219,6 +219,30 @@ export async function zapIn(props: TZapIn): Promise<TTxResponse> {
 	});
 }
 
+/* 🔵 - Yearn Finance **********************************************************
+ ** ZapIn is a _WRITE_ function that allows a user to deposit a token into an
+ ** earning position directly.
+ **
+ ** @app - Vaults
+ ******************************************************************************/
+type TZapOut = TWriteTransaction & {
+	amount: bigint;
+	vaultAddress: TAddress;
+};
+export async function zapOut(props: TZapOut): Promise<TTxResponse> {
+	assert(props.connector, 'No connector');
+	assertAddress(props.contractAddress, 'contractAddress');
+	assertAddress(props.vaultAddress, 'vaultAddress');
+	assert(props.amount > 0n, 'Amount is 0');
+
+	return await handleTx(props, {
+		address: props.contractAddress,
+		abi: ZAP_ABI,
+		functionName: 'zapOut',
+		args: [props.vaultAddress, props.amount, false]
+	});
+}
+
 /***********************************************************
  ** addIncentive is a _WRITE_ function that add ERC20 token into a
  ** pool as reward

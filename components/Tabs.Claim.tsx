@@ -1,7 +1,7 @@
 import {type ReactElement, useCallback, useState} from 'react';
 import {toast} from 'react-hot-toast';
 import {useWeb3} from '@builtbymom/web3/contexts/useWeb3';
-import {cl, toBigInt} from '@builtbymom/web3/utils';
+import {cl, formatAmount, toBigInt} from '@builtbymom/web3/utils';
 import {defaultTxStatus} from '@builtbymom/web3/utils/wagmi';
 import {IconSpinner} from '@icons/IconSpinner';
 import {claimRewards, exit} from '@utils/actions';
@@ -46,6 +46,13 @@ export function ClaimTab(props: {
 		}
 	}, [provider, props]);
 
+	if (props.rewardsData.length === 0) {
+		return (
+			<div className={'grid w-full gap-2 md:flex-row'}>
+				<p className={'text-sm text-neutral-900'}>{'No rewards yet'}</p>
+			</div>
+		);
+	}
 	return (
 		<div className={'grid w-full grid-cols-12 gap-2 md:flex-row'}>
 			<div className={'col-span-8 rounded-lg border-2 border-neutral-900 bg-yellow p-4'}>
@@ -55,10 +62,14 @@ export function ClaimTab(props: {
 							key={index}
 							className={'font-number flex flex-row gap-2'}>
 							<p className={'font-number font-normal'}>
-								<Counter
-									value={reward.rewardEarned.normalized}
-									decimals={reward.rewardTokenDecimals > 8 ? 8 : reward.rewardTokenDecimals}
-								/>
+								{reward.rewardEarned.raw === 0n ? (
+									formatAmount(0, 2, 2)
+								) : (
+									<Counter
+										value={reward.rewardEarned.normalized}
+										decimals={reward.rewardTokenDecimals > 8 ? 8 : reward.rewardTokenDecimals}
+									/>
+								)}
 							</p>
 							<p className={'font-number'}>{reward.rewardTokenSymbol}</p>
 						</div>
