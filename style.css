@@ -19,3 +19,9 @@
 .box {
 	@apply bg-beige border-4 border-neutral-900 rounded-lg;
 }
+
+.DropdownMenuContent {
+	@apply mt-2 rounded-lg border-2 border-neutral-900 bg-beige;
+	width: var(--radix-popper-anchor-width);
+	max-height: var(--radix-dropdown-menu-content-available-height);
+}

@@ -1,5 +1,6 @@
 import {assert, assertAddress, toBigInt} from '@builtbymom/web3/utils';
 import {handleTx, toWagmiProvider} from '@builtbymom/web3/utils/wagmi';
+import {INCENTIVE_ABI} from '@utils/abi/incentiveMatcher.abi';
 import {erc20ABI, readContract} from '@wagmi/core';
 import {MAX_UINT_256} from '@yearn-finance/web-lib/utils/constants';
 
@@ -216,4 +217,35 @@ export async function zapIn(props: TZapIn): Promise<TTxResponse> {
 		functionName: 'zapIn',
 		args: [props.vaultAddress, props.amount]
 	});
+}
+
+/***********************************************************
+ ** addIncentive is a _WRITE_ function that add ERC20 token into a
+ ** pool as reward
+ **
+ ** @app - Vaults
+ ** @param pool - Pool Address
+ ** @param token - ERC20 Address
+ ** @param amount - The amount of ERC20 to add as incentive.
+ ******************************************************************************/
+type TAddIncentiveArgs = TWriteTransaction & {
+	pool: TAddress;
+	token: TAddress;
+	amount: bigint;
+};
+export async function addIncentive(props: TAddIncentiveArgs): Promise<TTxResponse> {
+	assertAddress(props.contractAddress);
+	assertAddress(props.token);
+	assertAddress(props.pool);
+	assert(props.amount > 0n, 'Amount is 0');
+	assert(props.connector, 'No connector');
+
+	return await handleTx(props,
+		{
+			address: props.contractAddress,
+			abi: INCENTIVE_ABI,
+			functionName: 'addIncentive',
+			args: [props.pool, props.token, props.amount]
+		}
+	);
 }
