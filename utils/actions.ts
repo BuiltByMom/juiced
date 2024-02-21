@@ -73,6 +73,7 @@ export async function approveERC20(props: TApproveERC20): Promise<TTxResponse> {
 			chainId: props.chainID,
 			abi: ALTERNATE_ERC20_APPROVE_ABI,
 			functionName: 'approve',
+			confirmation: 1,
 			args: [props.spenderAddress, props.amount]
 		});
 	};
@@ -82,6 +83,7 @@ export async function approveERC20(props: TApproveERC20): Promise<TTxResponse> {
 		chainId: props.chainID,
 		abi: erc20ABI,
 		functionName: 'approve',
+		confirmation: 1,
 		args: [props.spenderAddress, props.amount]
 	});
 }
@@ -106,6 +108,7 @@ export async function redeemV3Shares(props: TRedeemV3Shares): Promise<TTxRespons
 		address: props.contractAddress,
 		abi: YVAULT_V3_ABI,
 		functionName: 'redeem',
+		confirmation: 1,
 		args: [props.amount, wagmiProvider.address, wagmiProvider.address]
 	});
 }
@@ -132,6 +135,7 @@ export async function depositERC20(props: TDepositERC20Args): Promise<TTxRespons
 			address: props.contractAddress,
 			abi: YVAULT_V3_ABI,
 			functionName: 'deposit',
+			confirmation: 1,
 			args: [props.amount, wagmiProvider.address]
 		}
 	);
@@ -151,7 +155,8 @@ export async function exit(props: TExit): Promise<TTxResponse> {
 	return await handleTx(props, {
 		address: props.contractAddress,
 		abi: YVAULT_STAKING_ABI,
-		functionName: 'exit'
+		functionName: 'exit',
+		confirmation: 1
 	});
 }
 
@@ -173,6 +178,7 @@ export async function unstakeSome(props: TUnstake): Promise<TTxResponse> {
 		address: props.contractAddress,
 		abi: YVAULT_STAKING_ABI,
 		functionName: 'withdraw',
+		confirmation: 1,
 		args: [props.amount]
 	});
 }
@@ -191,7 +197,8 @@ export async function claimRewards(props: TClaimRewards): Promise<TTxResponse> {
 	return await handleTx(props, {
 		address: props.contractAddress,
 		abi: YVAULT_STAKING_ABI,
-		functionName: 'getReward'
+		functionName: 'getReward',
+		confirmation: 1
 	});
 }
 
@@ -215,6 +222,7 @@ export async function zapIn(props: TZapIn): Promise<TTxResponse> {
 		address: props.contractAddress,
 		abi: ZAP_ABI,
 		functionName: 'zapIn',
+		confirmation: 1,
 		args: [props.vaultAddress, props.amount]
 	});
 }
@@ -239,6 +247,7 @@ export async function zapOut(props: TZapOut): Promise<TTxResponse> {
 		address: props.contractAddress,
 		abi: ZAP_ABI,
 		functionName: 'zapOut',
+		confirmation: 1,
 		args: [props.vaultAddress, props.amount, false]
 	});
 }
@@ -268,6 +277,7 @@ export async function addIncentive(props: TAddIncentiveArgs): Promise<TTxRespons
 		address: props.contractAddress,
 		abi: INCENTIVE_ABI,
 		functionName: 'addIncentive',
+		confirmation: 1,
 		args: [props.pool, props.token, props.amount]
 	});
 }

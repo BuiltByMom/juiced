@@ -36,7 +36,7 @@ module.exports = phase =>
 		env: {
 			PROJECT_SLUG: 'build_by_mom',
 			JSON_RPC_URL: {
-				1: process.env.RPC_URL_MAINNET,
+				1: 'https://rpc.tenderly.co/fork/50c52e5a-67bb-4dda-bc8b-0ee3f911dac1',
 				10: process.env.RPC_URL_OPTIMISM,
 				137: process.env.RPC_URL_POLYGON,
 				250: process.env.RPC_URL_FANTOM,
@@ -49,6 +49,7 @@ module.exports = phase =>
 			WALLETCONNECT_PROJECT_ID: process.env.WALLETCONNECT_PROJECT_ID,
 			SMOL_ASSETS_URL: 'https://assets.smold.app/api',
 			INCENTIVIZE_CONTRACT: process.env.INCENTIVIZE_CONTRACT,
-			ZAP_IN_ADDRESS: '0x37F350DC357222E823620d473d0289C12e1AcCDC'
+			ZAP_IN_ADDRESS: '0x37F350DC357222E823620d473d0289C12e1AcCDC',
+			INCENTIVE_CONTRACT: '0x5f28A04A346A9DF69f01e9dF5D51161E90307Cd5'
 		}
 	});

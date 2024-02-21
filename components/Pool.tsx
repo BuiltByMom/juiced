@@ -52,6 +52,8 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElemen
 	 ** multiple pieces of data from the same contract.
 	 *************************************************************************/
 	const refreshPoolData = useAsyncTrigger(async () => {
+		nonce;
+		console.log('refresh pool data');
 		const [_stakingTotalSupply, _stakingBalanceOf, _tokenBalanceOf, _vaultPPS, ..._stakingRewardTokens] =
 			await readContracts({
 				allowFailure: true,
@@ -112,7 +114,8 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElemen
 		props.pool.decimals,
 		props.pool.stakingAddress,
 		props.pool.tokenAddress,
-		props.pool.vaultAddress
+		props.pool.vaultAddress,
+		nonce
 	]);
 
 	/**************************************************************************
@@ -123,6 +126,7 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElemen
 	 *************************************************************************/
 	const refreshRewardsData = useAsyncTrigger(async () => {
 		nonce;
+		console.log('refreshRewardsData');
 		if (poolData.stakingRewardTokens.length === 0) {
 			set_rewardsData([]);
 		}

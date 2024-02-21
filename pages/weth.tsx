@@ -290,7 +290,9 @@ export default function DepositTab(): ReactElement {
 									min={0}
 									autoComplete={'off'}
 									value={amount === undefined ? '' : amount.normalized}
-									onChange={e => set_amount(onInput(e, 18, toNormalizedBN(toBigInt(3e18), 18)))}
+									onChange={e =>
+										set_amount(onInput(e, 18, toNormalizedBN(balanceOfEth?.value || 0, 18)))
+									}
 								/>
 								<button
 									onClick={() =>
