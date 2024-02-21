@@ -121,8 +121,6 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElemen
 	 ** Thanks to `nonce`, this effect will be triggered every 7 seconds.
 	 *************************************************************************/
 	const refreshRewardsData = useAsyncTrigger(async () => {
-		console.log('refresh');
-
 		nonce;
 		if (poolData.stakingRewardTokens.length === 0) {
 			set_rewardsData([]);
