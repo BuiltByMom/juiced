@@ -1,8 +1,7 @@
-import {assert, assertAddress, toBigInt} from '@builtbymom/web3/utils';
+import {assert, assertAddress, MAX_UINT_256, toBigInt} from '@builtbymom/web3/utils';
 import {handleTx, toWagmiProvider} from '@builtbymom/web3/utils/wagmi';
 import {INCENTIVE_ABI} from '@utils/abi/incentiveMatcher.abi';
 import {erc20ABI, readContract} from '@wagmi/core';
-import {MAX_UINT_256} from '@yearn-finance/web-lib/utils/constants';
 
 import {YVAULT_STAKING_ABI} from './abi/yVaultStaking.abi';
 import {YVAULT_V3_ABI} from './abi/yVaultV3.abi';
