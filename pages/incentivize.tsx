@@ -290,7 +290,7 @@ export default function Home(): ReactElement {
 								</p>
 							) : (
 								<p className={'text-xs font-bold'}>
-									{'Add rewards to the epoch starting on Thursday 23rd. They will last for a week.'}
+									{'Add rewards to the epoch starting on Thursday 22rd. They will last for a week.'}
 								</p>
 							)}
 						</form>
