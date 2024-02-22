@@ -222,7 +222,7 @@ function PendingIncentives(): ReactElement {
 											/>
 										</div>
 										<div>
-											<b>{incentive.symbol}</b>
+											<b>{incentive.symbol || ''}</b>
 											<p className={'-mt-1 text-sm text-neutral-700'}>
 												{truncateHex(toAddress(incentive.token), 6)}
 											</p>
@@ -241,7 +241,7 @@ function PendingIncentives(): ReactElement {
 										}>
 										<p className={'block text-xs md:hidden'}>{'Amount: '}</p>
 										<b className={'text-right font-bold'}>
-											{`${formatAmount(incentive.amount.normalized, 6, 6)} ${incentive.symbol}`}
+											{`${formatAmount(incentive.amount.normalized, 6, 6)} ${incentive.symbol || ''}`}
 										</b>
 									</div>
 								</div>

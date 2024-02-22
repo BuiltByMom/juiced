@@ -29,7 +29,7 @@ import type {TAddress, TNormalizedBN} from '@builtbymom/web3/types';
 
 export default function Home(): ReactElement {
 	const {balances, getBalance} = useWallet();
-	const {address, provider, chainID} = useWeb3();
+	const {address, provider} = useWeb3();
 	const [selectedTokenAddress, set_selectedTokenAddress] = useState<TAddress | undefined>(undefined);
 	const [selectedVaultAddress, set_selectedVaultAddress] = useState<TAddress | undefined>(undefined);
 	const [amount, set_amount] = useState<TNormalizedBN | undefined>(undefined);
@@ -59,14 +59,13 @@ export default function Home(): ReactElement {
 		const fromVault = selectedVaultAddress;
 		const formToken = selectedTokenAddress;
 
-		if (isZeroAddress(fromVault) || isZeroAddress(formToken)) {
+		if (isZeroAddress(fromVault) || isZeroAddress(formToken) || !token) {
 			return;
 		}
 
 		const result = await addIncentive({
 			connector: provider,
-			// TODO: replace with token chain id
-			chainID: chainID,
+			chainID: token.chainID,
 			amount: toBigInt(amount?.raw),
 			pool: toAddress(fromVault),
 			token: toAddress(formToken),
@@ -86,8 +85,7 @@ export default function Home(): ReactElement {
 
 	const {data: hasAllowance, refetch: onRefreshAllowance} = useContractRead({
 		abi: erc20ABI,
-		// TODO: switch to token chain id
-		chainId: chainID,
+		chainId: token?.chainID,
 		address: token?.address,
 		functionName: 'allowance',
 		args: [toAddress(address), toAddress(process.env.INCENTIVE_CONTRACT)],
@@ -106,8 +104,7 @@ export default function Home(): ReactElement {
 		assert(provider, 'provider');
 		const result = await approveERC20({
 			connector: provider,
-			// TODO: switch to token chain id
-			chainID: chainID,
+			chainID: token?.chainID,
 			contractAddress: token.address,
 			spenderAddress: toAddress(process.env.INCENTIVE_CONTRACT),
 			amount: MAX_UINT_256,
@@ -185,7 +182,7 @@ export default function Home(): ReactElement {
 
 	const {data: hasIncentiveSet} = useContractRead({
 		abi: INCENTIVE_ABI,
-		chainId: chainID,
+		chainId: token?.chainID,
 		functionName: 'incentives',
 		address: toAddress(process.env.INCENTIVE_CONTRACT),
 		args: [toAddress(selectedVaultAddress), toAddress(selectedTokenAddress)],
