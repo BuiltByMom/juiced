@@ -51,7 +51,8 @@ module.exports = {
 			blue: '#6382FF',
 			blueHover: '#839BFF',
 			yellow: '#FEBC02',
-			yellowHover: '#FFCC3E'
+			yellowHover: '#FFCC3E',
+			red: '#cc0000'
 		},
 		extend: {
 			fontFamily: {

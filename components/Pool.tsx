@@ -316,7 +316,7 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElemen
 							src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(props.pool.chainID)}/${
 								props.pool.quoteAddress
 							}/logo-128.png`}
-							className={'size-14 -ml-8'}
+							className={'-ml-8 size-14'}
 						/>
 					</div>
 					<div>
@@ -330,7 +330,7 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElemen
 							toast.success('Pool link copied to clipboard.');
 						})
 					}>
-					<IconLink className={'size-5 -mt-6 text-neutral-400 transition-colors hover:text-neutral-600'} />
+					<IconLink className={'-mt-6 size-5 text-neutral-400 transition-colors hover:text-neutral-600'} />
 				</button>
 			</div>
 			<div className={'grid grid-cols-1 gap-4 mlg:grid-cols-2'}>

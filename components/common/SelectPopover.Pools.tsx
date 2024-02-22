@@ -4,11 +4,13 @@ import {cl} from '@builtbymom/web3/utils';
 import {IconChevronBoth} from '@icons/IconChevronBoth';
 import * as Popover from '@radix-ui/react-popover';
 import {useIsMounted} from '@react-hookz/web';
+import {toSafeChainID} from '@utils/helpers';
+import {ImageWithFallback} from '@common/ImageWithFallback';
 
 import type {TAddress} from '@builtbymom/web3/types';
 import type {TPoolListItem} from '@utils/types';
 
-type TOption = {value: TAddress; label: string};
+type TOption = {value: TAddress; label: string; chainID: number; quoteAddress: TAddress; collateralAddress: TAddress};
 
 export function PoolsPopoverSelector({
 	options,
@@ -21,7 +23,16 @@ export function PoolsPopoverSelector({
 	const [selectedTokenAddress, set_selectedTokenAddress] = useState<TAddress | undefined>(undefined);
 
 	const tokensWithBalance = useMemo(
-		(): TOption[] => options.map((option): TOption => ({value: option.vaultAddress, label: option.poolName})),
+		(): TOption[] =>
+			options.map(
+				(option): TOption => ({
+					value: option.vaultAddress,
+					label: option.poolName,
+					chainID: option.chainID,
+					collateralAddress: option.collateralAddress,
+					quoteAddress: option.quoteAddress
+				})
+			),
 		[options]
 	);
 
@@ -82,8 +93,30 @@ export function PoolsPopoverSelector({
 									onSelect(token.value);
 									set_isOpen(false);
 								}}>
-								<div>
-									<b className={'text-sm'}>{token.label}</b>
+								<div className={'flex items-center gap-2'}>
+									<div className={'flex'}>
+										<ImageWithFallback
+											alt={''}
+											width={24}
+											height={24}
+											src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(token.chainID)}/${
+												token.collateralAddress
+											}/logo-32.png`}
+											className={'size-8'}
+										/>
+										<ImageWithFallback
+											alt={''}
+											width={24}
+											height={24}
+											src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(token.chainID)}/${
+												token.quoteAddress
+											}/logo-32.png`}
+											className={'-ml-3 size-8'}
+										/>
+									</div>
+									<div>
+										<b className={'text-sm'}>{token.label}</b>
+									</div>
 								</div>
 							</CommandItem>
 						))}

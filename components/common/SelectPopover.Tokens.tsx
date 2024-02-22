@@ -88,7 +88,7 @@ export function TokenPopoverSelector({
 								<ImageWithFallback
 									width={24}
 									height={24}
-									className={'size-6 mr-4'}
+									className={'mr-4 size-6'}
 									alt={token.label}
 									src={`${process.env.SMOL_ASSETS_URL}/token/${token.value.chainID}/${token.value.address}/logo-32.png`}
 								/>

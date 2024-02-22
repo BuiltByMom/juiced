@@ -6,6 +6,7 @@ import {useWeb3} from '@builtbymom/web3/contexts/useWeb3';
 import {
 	assert,
 	cl,
+	formatAmount,
 	isEthAddress,
 	isZeroAddress,
 	MAX_UINT_256,
@@ -126,6 +127,7 @@ export default function Home(): ReactElement {
 				type={'button'}
 				onClick={onApprove}
 				disabled={
+					hasIncentiveSet ||
 					!provider ||
 					toBigInt(amount?.raw) === 0n ||
 					toBigInt(amount?.raw) > toBigInt(token?.balance?.raw || 0n)
@@ -155,6 +157,7 @@ export default function Home(): ReactElement {
 			<button
 				type={'submit'}
 				disabled={
+					hasIncentiveSet ||
 					!provider ||
 					toBigInt(amount?.raw) === 0n ||
 					toBigInt(amount?.raw) > toBigInt(token?.balance?.raw || 0n)
@@ -189,8 +192,6 @@ export default function Home(): ReactElement {
 			return toBigInt(data) > 0n;
 		}
 	});
-
-	console.log(hasIncentiveSet);
 
 	return (
 		<div className={'mx-auto w-full max-w-6xl rounded-lg border-4 border-neutral-900 bg-beige'}>
@@ -261,11 +262,32 @@ export default function Home(): ReactElement {
 										{'Max'}
 									</button>
 								</div>
+								{token && (
+									<button
+										type={'button'}
+										suppressHydrationWarning
+										disabled={token.balance.raw === 0n}
+										onClick={() => set_amount(token.balance || zeroNormalizedBN)}
+										className={'mt-1 block pl-2 text-left text-xs text-neutral-900'}>
+										{`${formatAmount(token.balance.normalized || 0, 4)} ${
+											token.symbol
+										} available to add as incentive`}
+									</button>
+								)}
 							</div>
 						</div>
-						<p className={'text-xs font-bold'}>
-							{'Add rewards to the epoch starting on Thursday 23rd. They will last for a week.'}
-						</p>
+						{hasIncentiveSet ? (
+							<p className={'text-xs font-bold text-red'}>
+								{
+									'Oh no. This token has already been added as an incentive to this pool for this epoch. You can wait for next epoch or incentivize with another token.'
+								}
+							</p>
+						) : (
+							<p className={'text-xs font-bold'}>
+								{'Add rewards to the epoch starting on Thursday 23rd. They will last for a week.'}
+							</p>
+						)}
+
 						{hasAllowance ? renderIncentivizeButton() : renderApproveButton()}
 					</form>
 				</section>
