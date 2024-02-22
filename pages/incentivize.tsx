@@ -155,7 +155,7 @@ function PendingIncentives(): ReactElement {
 
 	return (
 		<div className={'relative mx-auto w-full max-w-6xl rounded-lg border-4 border-neutral-900 bg-beige'}>
-			<div className={'flex flex-col gap-4 p-10'}>
+			<div className={'flex flex-col gap-4 px-4 py-6 md:p-10'}>
 				<h2 className={'text-lg'}>{'Pending Incentives'}</h2>
 				<p className={'text-sm'}>
 					{'Here you can see the pending incentives that will be added to the pools on the next epoch.'}
@@ -165,8 +165,8 @@ function PendingIncentives(): ReactElement {
 					onClick={filterIncentivizeEvents}
 					className={'pointer-events-none hidden'}
 				/>
-				<div className={'mt-4 flex flex-col gap-4'}>
-					<div className={'flex flex-col gap-6'}>
+				<div className={'mt-0 flex flex-col gap-4 md:mt-4'}>
+					<div className={'flex flex-col gap-4 divide-y divide-neutral-900/20 md:gap-6 md:divide-none'}>
 						{sortedIncentives.map((incentive, index) => {
 							const currentPool = POOLS_LIST.find(
 								pool => toAddress(pool.vaultAddress) === incentive.pool
@@ -174,8 +174,8 @@ function PendingIncentives(): ReactElement {
 							return (
 								<div
 									key={index}
-									className={'grid grid-cols-12 gap-4'}>
-									<div className={'col-span-4 flex items-center gap-4'}>
+									className={'grid grid-cols-12 gap-0 pt-4 md:gap-4 md:pt-0'}>
+									<div className={'col-span-12 hidden items-center gap-4 md:col-span-4 md:flex'}>
 										<div className={'flex'}>
 											<ImageWithFallback
 												alt={''}
@@ -203,7 +203,7 @@ function PendingIncentives(): ReactElement {
 											</p>
 										</div>
 									</div>
-									<div className={'col-span-4 flex items-center gap-4'}>
+									<div className={'col-span-12 hidden items-center gap-4 md:col-span-4 md:flex'}>
 										<div className={'flex'}>
 											<ImageWithFallback
 												alt={''}
@@ -222,21 +222,28 @@ function PendingIncentives(): ReactElement {
 											</p>
 										</div>
 									</div>
-									<div className={'col-span-4 flex items-center justify-end gap-4'}>
-										<div>
-											<b className={'text-right font-bold'}>
-												{`${formatAmount(incentive.amount.normalized, 6, 6)} ${
-													incentive.symbol
-												}`}
-											</b>
-										</div>
+									<div
+										className={
+											'col-span-12 flex items-center justify-start gap-2 md:col-span-4 md:hidden md:justify-end'
+										}>
+										<p className={'text-xs'}>{'Pool: '}</p>
+										<b className={'text-right font-bold'}>{currentPool?.poolName}</b>
+									</div>
+									<div
+										className={
+											'col-span-12 flex items-center justify-start gap-2 md:col-span-4 md:justify-end md:gap-4'
+										}>
+										<p className={'block text-xs md:hidden'}>{'Amount: '}</p>
+										<b className={'text-right font-bold'}>
+											{`${formatAmount(incentive.amount.normalized, 6, 6)} ${incentive.symbol}`}
+										</b>
 									</div>
 								</div>
 							);
 						})}
 						<div
 							className={`min-h-52 flex justify-center ${
-								isFetchingHistory || sortedIncentives.length >= 0 ? 'hidden' : ''
+								sortedIncentives.length >= 0 ? 'hidden' : isFetchingHistory ? '' : 'hidden'
 							}`}>
 							<div className={'flex flex-col items-center gap-2 pt-20 text-center'}>
 								<p className={'w-2/3 text-sm text-neutral-700'}>
@@ -249,11 +256,13 @@ function PendingIncentives(): ReactElement {
 						</div>
 						<div
 							className={`min-h-52 flex justify-center ${
-								!isFetchingHistory || sortedIncentives.length === 0 ? '' : 'hidden'
+								sortedIncentives.length > 0 ? 'hidden' : isFetchingHistory ? 'hidden' : ''
 							}`}>
 							<div className={'flex flex-col items-center gap-2 pt-20 text-center'}>
 								<p className={'w-2/3 text-sm text-neutral-700'}>
-									{'No one wants to give u money anon'}
+									{
+										'Looks like there’s no incentives pending right now. Guess no one wants to throw money at you anon. Sad times.'
+									}
 								</p>
 							</div>
 						</div>
@@ -372,7 +381,7 @@ export default function Home(): ReactElement {
 					toBigInt(amount?.raw) > toBigInt(token?.balance?.raw || 0n)
 				}
 				className={cl(
-					'h-10 w-28 min-w-28 rounded-lg border-2 text-base font-bold relative',
+					'h-10 w-full md:w-28 min-w-28 rounded-lg border-2 text-base font-bold relative',
 					'focus:ring-transparent focus:!border-neutral-600',
 					'disabled:bg-neutral-300 bg-yellow',
 					'border-neutral-600',
@@ -402,7 +411,7 @@ export default function Home(): ReactElement {
 					toBigInt(amount?.raw) > toBigInt(token?.balance?.raw || 0n)
 				}
 				className={cl(
-					'h-10 w-28 min-w-28 rounded-lg border-2 text-base font-bold relative',
+					'h-10 w-full md:w-28 min-w-28 rounded-lg border-2 text-base font-bold relative',
 					'focus:ring-transparent focus:!border-neutral-600',
 					'disabled:bg-neutral-300 bg-blue hover:bg-blueHover transition-colors text-sm md:text-base',
 					'border-neutral-600',
@@ -433,11 +442,11 @@ export default function Home(): ReactElement {
 	});
 
 	return (
-		<div className={'flex flex-col gap-10'}>
+		<div className={'mb-10 flex flex-col gap-10'}>
 			<div className={'mx-auto w-full max-w-6xl rounded-lg border-4 border-neutral-900 bg-beige'}>
-				<div className={'flex flex-col gap-4 p-10'}>
+				<div className={'flex flex-col gap-4 px-4 py-6 md:p-10'}>
 					<h1 className={'font-monument text-xl'}>{'Incentivize'}</h1>
-					<p className={'text-lg'}>
+					<p className={'text-base md:text-lg md:leading-[32px]'}>
 						{
 							'Pick a pool, select your token, input the weekly amount and then kick back and relax, your pool is now juiced. Slurp!'
 						}
@@ -446,11 +455,11 @@ export default function Home(): ReactElement {
 						<form
 							onSubmit={handleSubmit}
 							id={'incentive-form'}
-							className={'flex flex-col gap-4'}>
-							<div className={'grid grid-cols-1 gap-4 lg:grid-cols-3'}>
-								<div className={'flex flex-col gap-1'}>
+							className={'mt-4 flex flex-col gap-4'}>
+							<div className={'flex flex-col gap-4 md:flex-row'}>
+								<div className={'flex w-full flex-col gap-1'}>
 									<label
-										className={'font-bold'}
+										className={'text-sm font-bold md:text-base'}
 										htmlFor={'pool'}>
 										{'Select pool'}
 									</label>
@@ -459,9 +468,9 @@ export default function Home(): ReactElement {
 										options={POOLS_LIST}
 									/>
 								</div>
-								<div className={'flex flex-col gap-1'}>
+								<div className={'flex w-full flex-col gap-1'}>
 									<label
-										className={'font-bold'}
+										className={'text-sm font-bold md:text-base'}
 										htmlFor={'token'}>
 										{'Select token to incentivize'}
 									</label>
@@ -470,9 +479,9 @@ export default function Home(): ReactElement {
 										options={tokensWithBalance}
 									/>
 								</div>
-								<div className={'flex flex-col gap-1'}>
+								<div className={'flex w-full flex-col gap-1'}>
 									<label
-										className={'font-bold'}
+										className={'text-sm font-bold md:text-base'}
 										htmlFor={'amount'}>
 										{'Amount'}
 									</label>
@@ -513,9 +522,13 @@ export default function Home(): ReactElement {
 											className={'mt-1 block pl-2 text-left text-xs text-neutral-900'}>
 											{`${formatAmount(token.balance.normalized || 0, 4)} ${
 												token.symbol
-											} available to add as incentive`}
+											} available`}
 										</button>
 									)}
+								</div>
+								<div className={'flex w-full flex-col gap-1 md:w-fit'}>
+									<label className={'hidden font-bold md:block'}>&nbsp;</label>
+									{hasAllowance ? renderIncentivizeButton() : renderApproveButton()}
 								</div>
 							</div>
 							{hasIncentiveSet ? (
@@ -530,7 +543,7 @@ export default function Home(): ReactElement {
 								</p>
 							)}
 
-							{hasAllowance ? renderIncentivizeButton() : renderApproveButton()}
+							{/* {hasAllowance ? renderIncentivizeButton() : renderApproveButton()} */}
 						</form>
 					</section>
 				</div>

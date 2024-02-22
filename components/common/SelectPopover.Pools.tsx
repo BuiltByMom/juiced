@@ -1,6 +1,6 @@
 import {type ReactElement, useMemo, useState} from 'react';
 import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem} from 'components/common/Commands.Primitive';
-import {cl} from '@builtbymom/web3/utils';
+import {cl, truncateHex} from '@builtbymom/web3/utils';
 import {IconChevronBoth} from '@icons/IconChevronBoth';
 import * as Popover from '@radix-ui/react-popover';
 import {useIsMounted} from '@react-hookz/web';
@@ -10,7 +10,14 @@ import {ImageWithFallback} from '@common/ImageWithFallback';
 import type {TAddress} from '@builtbymom/web3/types';
 import type {TPoolListItem} from '@utils/types';
 
-type TOption = {value: TAddress; label: string; chainID: number; quoteAddress: TAddress; collateralAddress: TAddress};
+type TOption = {
+	value: TAddress;
+	label: string;
+	chainID: number;
+	quoteAddress: TAddress;
+	collateralAddress: TAddress;
+	poolAddress: TAddress;
+};
 
 export function PoolsPopoverSelector({
 	options,
@@ -30,7 +37,8 @@ export function PoolsPopoverSelector({
 					label: option.poolName,
 					chainID: option.chainID,
 					collateralAddress: option.collateralAddress,
-					quoteAddress: option.quoteAddress
+					quoteAddress: option.quoteAddress,
+					poolAddress: option.poolAddress
 				})
 			),
 		[options]
@@ -54,9 +62,33 @@ export function PoolsPopoverSelector({
 						'h-10 rounded-lg border-2 border-neutral-900 bg-beige p-2 outline-none focus:outline',
 						'flex flex-row items-center justify-between w-full'
 					)}>
-					<p className={'truncate text-base'}>
-						{isMounted() && currentToken?.label ? currentToken?.label : 'Select pool...'}
-					</p>
+					<div className={cl('relative flex justify-center items-center')}>
+						{currentToken && (
+							<div className={'mr-2 flex'}>
+								<ImageWithFallback
+									alt={''}
+									width={24}
+									height={24}
+									src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(currentToken.chainID)}/${
+										currentToken.collateralAddress
+									}/logo-32.png`}
+									className={'size-6'}
+								/>
+								<ImageWithFallback
+									alt={''}
+									width={24}
+									height={24}
+									src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(currentToken.chainID)}/${
+										currentToken.quoteAddress
+									}/logo-32.png`}
+									className={'size-6 -ml-3'}
+								/>
+							</div>
+						)}
+						<p className={'truncate text-base'}>
+							{isMounted() && currentToken?.label ? currentToken?.label : 'Select pool...'}
+						</p>
+					</div>
 					<IconChevronBoth className={'size-4'} />
 				</button>
 			</Popover.Trigger>
@@ -94,28 +126,31 @@ export function PoolsPopoverSelector({
 									set_isOpen(false);
 								}}>
 								<div className={'flex items-center gap-2'}>
-									<div className={'flex'}>
+									<div className={'mt-0.5 flex'}>
 										<ImageWithFallback
 											alt={''}
-											width={24}
-											height={24}
-											src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(token.chainID)}/${
-												token.collateralAddress
-											}/logo-32.png`}
+											width={28}
+											height={28}
+											src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(
+												token.chainID
+											)}/${token.collateralAddress}/logo-32.png`}
 											className={'size-8'}
 										/>
 										<ImageWithFallback
 											alt={''}
-											width={24}
-											height={24}
-											src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(token.chainID)}/${
-												token.quoteAddress
-											}/logo-32.png`}
-											className={'-ml-3 size-8'}
+											width={28}
+											height={28}
+											src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(
+												token.chainID
+											)}/${token.quoteAddress}/logo-32.png`}
+											className={'size-8 -ml-4'}
 										/>
 									</div>
 									<div>
 										<b className={'text-sm'}>{token.label}</b>
+										<p className={'-mt-0.5 text-xs text-neutral-700/60'}>
+											{truncateHex(token.poolAddress, 6)}
+										</p>
 									</div>
 								</div>
 							</CommandItem>

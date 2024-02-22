@@ -46,9 +46,20 @@ export function TokenPopoverSelector({
 						'h-10 rounded-lg border-2 border-neutral-900 bg-beige p-2 outline-none focus:outline',
 						'flex flex-row items-center justify-between w-full'
 					)}>
-					<p className={'truncate text-base'}>
-						{isMounted() && currentToken?.label ? currentToken?.label : 'Select token...'}
-					</p>
+					<div className={cl('relative flex justify-center items-center')}>
+						{currentToken && (
+							<ImageWithFallback
+								width={24}
+								height={24}
+								className={'size-6 mr-2'}
+								alt={currentToken.label}
+								src={`${process.env.SMOL_ASSETS_URL}/token/${currentToken.value.chainID}/${currentToken.value.address}/logo-32.png`}
+							/>
+						)}
+						<p className={'truncate text-base'}>
+							{isMounted() && currentToken?.label ? currentToken?.label : 'Select token...'}
+						</p>
+					</div>
 					<IconChevronBoth className={'size-4'} />
 				</button>
 			</Popover.Trigger>
@@ -86,15 +97,15 @@ export function TokenPopoverSelector({
 									set_isOpen(false);
 								}}>
 								<ImageWithFallback
-									width={24}
-									height={24}
-									className={'mr-4 size-6'}
+									width={28}
+									height={28}
+									className={'size-8 mr-4 mt-0.5'}
 									alt={token.label}
 									src={`${process.env.SMOL_ASSETS_URL}/token/${token.value.chainID}/${token.value.address}/logo-32.png`}
 								/>
 								<div>
 									<b className={'text-sm'}>{token.label}</b>
-									<p className={'text-xs text-neutral-700/60'}>
+									<p className={'-mt-0.5 text-xs text-neutral-700/60'}>
 										{formatAmount(
 											getBalance({address: token.value.address, chainID: 1}).display,
 											2,
