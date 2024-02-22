@@ -71,6 +71,13 @@ function PendingIncentives(): ReactElement {
 			}
 		}
 
+		if (incentiveArr.length === 0) {
+			set_pendingIncentives([]);
+			set_startFrom(lastBlockChecked);
+			set_isFetchingHistory(false);
+			return;
+		}
+
 		//Grab the current status
 		const data = await readContracts({
 			contracts: [
@@ -199,7 +206,7 @@ function PendingIncentives(): ReactElement {
 												src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(
 													1
 												)}/${toAddress(currentPool?.quoteAddress)}/logo-128.png`}
-												className={'-ml-5 size-8'}
+												className={'size-8 -ml-5'}
 											/>
 										</div>
 										<div>
@@ -241,14 +248,16 @@ function PendingIncentives(): ReactElement {
 										}>
 										<p className={'block text-xs md:hidden'}>{'Amount: '}</p>
 										<b className={'text-right font-bold'}>
-											{`${formatAmount(incentive.amount.normalized, 6, 6)} ${incentive.symbol || ''}`}
+											{`${formatAmount(incentive.amount.normalized, 6, 6)} ${
+												incentive.symbol || ''
+											}`}
 										</b>
 									</div>
 								</div>
 							);
 						})}
 						<div
-							className={`flex min-h-52 justify-center ${
+							className={`min-h-52 flex justify-center ${
 								sortedIncentives.length > 0 ? 'hidden' : isFetchingHistory ? '' : 'hidden'
 							}`}>
 							<div className={'flex flex-col items-center gap-2 pt-20 text-center'}>
@@ -261,7 +270,7 @@ function PendingIncentives(): ReactElement {
 							</div>
 						</div>
 						<div
-							className={`flex min-h-52 justify-center ${
+							className={`min-h-52 flex justify-center ${
 								sortedIncentives.length > 0 ? 'hidden' : isFetchingHistory ? 'hidden' : ''
 							}`}>
 							<div className={'flex flex-col items-center gap-2 pt-20 text-center'}>
