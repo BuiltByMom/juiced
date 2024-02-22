@@ -6,15 +6,19 @@ import {useFetchPrices} from 'hooks/useFetchPrices';
 import {cl, toNormalizedBN} from '@builtbymom/web3/utils';
 import {IconGrid} from '@icons/IconGrid';
 import {IconList} from '@icons/IconList';
+import {useLocalStorageValue} from '@react-hookz/web';
 
 import type {TQuery} from 'components/SearchBar';
 import type {TPoolListItem} from '@utils/types';
 
 export default function Pools(): ReactElement {
+	const {value: isListView, set: set_isListView} = useLocalStorageValue('isListView', {
+		defaultValue: false,
+		initializeWithValue: true
+	});
 	const prices = useFetchPrices();
 	const {listPools} = usePools();
 	const [queryArguments, set_queryArguments] = useState<TQuery>({});
-	const [isListView, set_isListView] = useState(false);
 
 	const poolList = useMemo((): TPoolListItem[] => {
 		if (!queryArguments.initialized) {
