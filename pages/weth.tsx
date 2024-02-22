@@ -1,7 +1,16 @@
 import {type ReactElement, useCallback, useState} from 'react';
 import {useBalance, useContractRead} from 'wagmi';
 import {useWeb3} from '@builtbymom/web3/contexts/useWeb3';
-import {assert, assertAddress, cl, toAddress, toBigInt, toNormalizedBN, zeroNormalizedBN} from '@builtbymom/web3/utils';
+import {
+	assert,
+	assertAddress,
+	cl,
+	isZeroAddress,
+	toAddress,
+	toBigInt,
+	toNormalizedBN,
+	zeroNormalizedBN
+} from '@builtbymom/web3/utils';
 import {defaultTxStatus, handleTx} from '@builtbymom/web3/utils/wagmi';
 import {IconSpinner} from '@icons/IconSpinner';
 import {onInput} from '@utils/helpers';
@@ -195,12 +204,17 @@ export default function DepositTab(): ReactElement {
 		address: WETH,
 		functionName: 'balanceOf',
 		args: [toAddress(address)],
+		enabled: isZeroAddress(address),
 		select(data) {
 			return toNormalizedBN(toBigInt(data), 18);
 		}
 	});
 
-	const {data: balanceOfEth, refetch: refreshETH} = useBalance({chainId: chainID, address: address});
+	const {data: balanceOfEth, refetch: refreshETH} = useBalance({
+		chainId: chainID,
+		address: address,
+		enabled: isZeroAddress(address)
+	});
 
 	const onWrapEth = useCallback(async (): Promise<void> => {
 		const result = await depositETH({

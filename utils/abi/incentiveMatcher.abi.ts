@@ -101,4 +101,4 @@ export const INCENTIVE_ABI = [
 		type: 'function'
 	},
 	{stateMutability: 'payable', type: 'receive'}
-];
+] as const;

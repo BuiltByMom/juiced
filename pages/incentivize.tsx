@@ -15,6 +15,7 @@ import {
 } from '@builtbymom/web3/utils';
 import {defaultTxStatus} from '@builtbymom/web3/utils/wagmi';
 import {IconSpinner} from '@icons/IconSpinner';
+import {INCENTIVE_ABI} from '@utils/abi/incentiveMatcher.abi';
 import {addIncentive, approveERC20} from '@utils/actions';
 import {onInput} from '@utils/helpers';
 import {POOLS_LIST} from '@utils/pools';
@@ -53,19 +54,21 @@ export default function Home(): ReactElement {
 
 	const handleSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
 		e.preventDefault();
-		const formPool = selectedVaultAddress;
+		const fromVault = selectedVaultAddress;
 		const formToken = selectedTokenAddress;
 
-		if (isZeroAddress(formPool) || isZeroAddress(formToken)) {
+		if (isZeroAddress(fromVault) || isZeroAddress(formToken)) {
 			return;
 		}
+
+		console.warn({fromVault, formToken});
 
 		const result = await addIncentive({
 			connector: provider,
 			// TODO: replace with token chain id
 			chainID: chainID,
 			amount: toBigInt(amount?.raw),
-			pool: toAddress(formPool),
+			pool: toAddress(fromVault),
 			token: toAddress(formToken),
 			contractAddress: toAddress(process.env.INCENTIVE_CONTRACT),
 			statusHandler: set_addIncentiveStatus
@@ -175,6 +178,19 @@ export default function Home(): ReactElement {
 			</button>
 		);
 	}
+
+	const {data: hasIncentiveSet} = useContractRead({
+		abi: INCENTIVE_ABI,
+		chainId: chainID,
+		functionName: 'incentives',
+		address: toAddress(process.env.INCENTIVE_CONTRACT),
+		args: [toAddress(selectedVaultAddress), toAddress(selectedTokenAddress)],
+		select(data) {
+			return toBigInt(data) > 0n;
+		}
+	});
+
+	console.log(hasIncentiveSet);
 
 	return (
 		<div className={'mx-auto w-full max-w-6xl rounded-lg border-4 border-neutral-900 bg-beige'}>
