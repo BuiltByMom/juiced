@@ -48,9 +48,9 @@ export const POOLS_LIST: TPoolListItem[] = [
 		tokenSymbol: 'WETH',
 		decimals: 18,
 		chainID: 1,
-		poolAddress: toAddress('0x1eea11c09eb446261739bbd1315992c3632960df'),
+		poolAddress: toAddress('0x6c9d12a97abc79410e49a3d50f233ad428a81f8c'),
 		quoteAddress: toAddress('0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'),
-		collateralAddress: toAddress('0x9ba021b0a9b958b5e75ce9f6dff97c7ee52cb3e6'),
+		collateralAddress: toAddress('0xe063f04f280c60aeca68b38341c2eecbec703ae2'),
 		vaultAddress: toAddress('0xFf8b9980fdA386cafAAFaB472963C4Cb5fb8C412'),
 		tokenAddress: toAddress('0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'),
 		stakingAddress: toAddress('0xcb3c41DF00160DE0536D6C4511511d9CE7D943f3')

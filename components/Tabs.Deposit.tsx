@@ -76,6 +76,7 @@ export function DepositTab(props: {
 			amount: toBigInt(amount?.raw),
 			vaultAddress: props.pool.vaultAddress,
 			contractAddress: toAddress(process.env.ZAP_IN_ADDRESS),
+			shouldDisplaySuccessToast: false,
 			statusHandler: set_depositStatus
 		});
 		if (result.isSuccessful) {

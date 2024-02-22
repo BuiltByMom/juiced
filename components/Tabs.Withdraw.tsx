@@ -35,6 +35,7 @@ export function WithdrawTab(props: {
 			vaultAddress: props.pool.vaultAddress,
 			contractAddress: toAddress(process.env.ZAP_IN_ADDRESS),
 			exit: false,
+			shouldDisplaySuccessToast: false,
 			statusHandler: set_withdrawStatus
 		});
 		if (result.isSuccessful) {

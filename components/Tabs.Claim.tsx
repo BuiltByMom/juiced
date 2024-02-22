@@ -25,10 +25,12 @@ export function ClaimTab(props: {
 			connector: provider,
 			chainID: props.pool.chainID,
 			contractAddress: props.pool.stakingAddress,
+			shouldDisplaySuccessToast: false,
 			statusHandler: set_claimStatus
 		});
 		if (result.isSuccessful) {
 			props.onRefreshPoolData();
+			props.onRefreshRewardsData();
 			toast.success('You successfully claimed your rewards!');
 		}
 	}, [provider, props]);
@@ -40,11 +42,13 @@ export function ClaimTab(props: {
 			vaultAddress: props.pool.vaultAddress,
 			contractAddress: toAddress(process.env.ZAP_IN_ADDRESS),
 			amount: toBigInt(props.poolData.stakingBalanceOf.raw),
+			shouldDisplaySuccessToast: false,
 			exit: true,
 			statusHandler: set_exitStatus
 		});
 		if (result.isSuccessful) {
 			props.onRefreshPoolData();
+			props.onRefreshRewardsData();
 			toast.success('You successfully exited the vault and claimed your rewards!');
 		}
 	}, [provider, props]);
