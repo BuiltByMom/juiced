@@ -159,7 +159,7 @@ function SearchBar({
 	}, [onChange, queryArguments.filter, queryArguments.search, searchParams]);
 
 	return (
-		<aside className={'mx-auto mb-6 w-full max-w-6xl'}>
+		<aside className={'mx-auto w-full max-w-6xl'}>
 			<div className={'box flex flex-col-reverse items-center justify-between gap-2 p-6 md:flex-row'}>
 				<div className={'flex w-full items-center gap-2 text-left'}>
 					<b className={'text-sm md:text-lg'}>{'Sort by:'}</b>

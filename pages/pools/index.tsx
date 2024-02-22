@@ -3,7 +3,9 @@ import {Pool} from 'components/Pool';
 import {SearchBar} from 'components/SearchBar';
 import {usePools} from 'contexts/usePools';
 import {useFetchPrices} from 'hooks/useFetchPrices';
-import {toNormalizedBN} from '@builtbymom/web3/utils';
+import {cl, toNormalizedBN} from '@builtbymom/web3/utils';
+import {IconGrid} from '@icons/IconGrid';
+import {IconList} from '@icons/IconList';
 
 import type {TQuery} from 'components/SearchBar';
 import type {TPoolListItem} from '@utils/types';
@@ -12,6 +14,7 @@ export default function Pools(): ReactElement {
 	const prices = useFetchPrices();
 	const {listPools} = usePools();
 	const [queryArguments, set_queryArguments] = useState<TQuery>({});
+	const [isListView, set_isListView] = useState(false);
 
 	const poolList = useMemo((): TPoolListItem[] => {
 		if (!queryArguments.initialized) {
@@ -30,9 +33,9 @@ export default function Pools(): ReactElement {
 		if (queryArguments.filter === 'tvl') {
 			return listPools().sort((a, b) => {
 				const aTVL =
-					a.stakingTotalSupply.normalized * toNormalizedBN(prices[a.tokenAddress] || 0, 6).normalized;
+					(a.stakingTotalSupply?.normalized || 0) * toNormalizedBN(prices[a.tokenAddress] || 0, 6).normalized;
 				const bTVL =
-					b.stakingTotalSupply.normalized * toNormalizedBN(prices[b.tokenAddress] || 0, 6).normalized;
+					(b.stakingTotalSupply?.normalized || 0) * toNormalizedBN(prices[b.tokenAddress] || 0, 6).normalized;
 				return bTVL - aTVL;
 			});
 		}
@@ -45,10 +48,60 @@ export default function Pools(): ReactElement {
 				queryArguments={queryArguments}
 				onChange={set_queryArguments}
 			/>
-			<div className={'mx-auto mb-10 grid w-full max-w-6xl grid-cols-1 gap-6 lg:grid-cols-2'}>
+			<div
+				className={cl(
+					'mx-auto mb-10 grid w-full max-w-6xl grid-cols-1 mt-4',
+					isListView ? 'gap-2 lg:grid-cols-1' : 'gap-6 lg:grid-cols-2'
+				)}>
+				<div
+					className={cl(
+						'hidden md:flex flex-row gap-4 px-10',
+						isListView ? 'col-span-1' : 'col-span-1 lg:col-span-2 -mb-4'
+					)}>
+					<div
+						className={cl(
+							'w-[40%] items-center justify-between',
+							isListView ? '' : 'invisible pointer-events-none'
+						)}>
+						<b className={'text-xs'}>{'Pools'}</b>
+					</div>
+					<div
+						className={cl(
+							'grid w-3/12 grid-cols-7 gap-2',
+							isListView ? '' : 'invisible pointer-events-none'
+						)}>
+						<b className={'col-span-5 text-xs'}>{'Incentives'}</b>
+						<b className={'col-span-2 text-xs'}>{'TVL'}</b>
+					</div>
+					<div
+						className={cl(
+							'grid w-3/12 grid-cols-5 gap-2 pl-4',
+							isListView ? '' : 'invisible pointer-events-none'
+						)}>
+						<b className={'col-span-3 text-xs'}>{'Deposited'}</b>
+						<b className={'col-span-2 text-xs'}>{'Claimable'}</b>
+					</div>
+					<div className={'relative flex w-20 flex-row justify-end gap-4 text-right'}>
+						<IconGrid
+							className={cl(
+								'size-4 cursor-pointer text-neutral-900 absolute transition-opacity',
+								isListView ? 'pointer-events-auto' : 'opacity-0 pointer-events-none'
+							)}
+							onClick={() => set_isListView(false)}
+						/>
+						<IconList
+							className={cl(
+								'size-4 cursor-pointer text-neutral-900 absolute transition-opacity',
+								isListView ? 'opacity-0 pointer-events-none' : 'pointer-events-auto'
+							)}
+							onClick={() => set_isListView(true)}
+						/>
+					</div>
+				</div>
 				{poolList.map(pool => (
 					<Pool
 						key={pool.stakingAddress}
+						listView={isListView}
 						prices={prices}
 						pool={pool}
 					/>

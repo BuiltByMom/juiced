@@ -62,7 +62,7 @@ export function ClaimTab(props: {
 	}
 	return (
 		<div className={'grid w-full grid-cols-12 gap-2 md:flex-row'}>
-			<div className={'col-span-8 rounded-lg border-2 border-neutral-900 bg-yellow p-4'}>
+			<div className={'col-span-12 rounded-lg border-2 border-neutral-900 bg-yellow p-4 md:col-span-8'}>
 				{props.rewardsData.map((reward, index) => {
 					return (
 						<div
@@ -83,7 +83,7 @@ export function ClaimTab(props: {
 					);
 				})}
 			</div>
-			<div className={'col-span-4 grid w-full gap-2'}>
+			<div className={'col-span-12 grid w-full gap-2 md:col-span-4'}>
 				<button
 					onClick={onClaim}
 					disabled={
