@@ -5,7 +5,7 @@ import {cl} from '@builtbymom/web3/utils';
 
 import type {ChangeEvent, Dispatch, FormEvent, ReactElement, SetStateAction} from 'react';
 
-type TPossibleFilters = 'incentive' | 'tvl' | undefined;
+type TPossibleFilters = 'incentive' | 'tvl' | 'deposited' | 'claimable' | undefined;
 export type TQuery = {
 	filter?: TPossibleFilters;
 	search?: string;
@@ -47,7 +47,7 @@ function SearchBar({
 	 ** if it exists.
 	 **************************************************************************/
 	const triggerFilter = useCallback(
-		(filter: 'incentive' | 'tvl'): void => {
+		(filter: TPossibleFilters): void => {
 			const query: TQuery = {};
 			if (queryArguments.search) {
 				query.search = queryArguments.search;
@@ -164,6 +164,7 @@ function SearchBar({
 				<div className={'flex w-full items-center gap-2 text-left'}>
 					<b className={'text-sm md:text-lg'}>{'Sort by:'}</b>
 					<button
+						id={'trigger-filterIncentive'}
 						onClick={() => triggerFilter('incentive')}
 						className={`hover-fix text-sm md:text-lg ${
 							queryArguments.filter === 'incentive' ? 'font-bold' : ''
@@ -171,12 +172,24 @@ function SearchBar({
 						{'Incentive'}
 					</button>
 					<button
+						id={'trigger-filterTVL'}
 						onClick={() => triggerFilter('tvl')}
 						className={`hover-fix text-sm md:text-lg ${
 							queryArguments.filter === 'tvl' ? 'font-bold' : ''
 						}`}>
 						{'TVL'}
 					</button>
+
+					<button
+						id={'trigger-filterDeposited'}
+						onClick={() => triggerFilter('deposited')}
+						className={'pointer-events-none hidden'}
+					/>
+					<button
+						id={'trigger-filterClaimable'}
+						onClick={() => triggerFilter('claimable')}
+						className={'pointer-events-none hidden'}
+					/>
 				</div>
 				<form
 					id={'search-form'}
