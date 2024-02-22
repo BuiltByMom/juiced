@@ -36,7 +36,7 @@ export function DepositTab(props: {
 		chainId: props.pool.chainID,
 		address: props.pool.tokenAddress,
 		functionName: 'allowance',
-		args: [toAddress(address), toAddress(process.env.ZAP_IN_ADDRESS)],
+		args: [toAddress(address), toAddress(process.env.ZAP_ADDRESS)],
 		select(data) {
 			if (isZeroAddress(address) || toBigInt(data) === 0n) {
 				return false;
@@ -50,14 +50,14 @@ export function DepositTab(props: {
 			return;
 		}
 		assert(provider, 'provider');
-		assertAddress(toAddress(process.env.ZAP_IN_ADDRESS), 'ZAP_IN_ADDRESS');
+		assertAddress(toAddress(process.env.ZAP_ADDRESS), 'ZAP_ADDRESS');
 		assertAddress(props.pool.tokenAddress, 'props.pool.tokenAddress');
 
 		const result = await approveERC20({
 			connector: provider,
 			chainID: props.pool.chainID,
 			contractAddress: props.pool.tokenAddress,
-			spenderAddress: toAddress(process.env.ZAP_IN_ADDRESS),
+			spenderAddress: toAddress(process.env.ZAP_ADDRESS),
 			amount: MAX_UINT_256,
 			statusHandler: set_approveStatus,
 			shouldDisplaySuccessToast: false
@@ -75,7 +75,7 @@ export function DepositTab(props: {
 			chainID: props.pool.chainID,
 			amount: toBigInt(amount?.raw),
 			vaultAddress: props.pool.vaultAddress,
-			contractAddress: toAddress(process.env.ZAP_IN_ADDRESS),
+			contractAddress: toAddress(process.env.ZAP_ADDRESS),
 			shouldDisplaySuccessToast: false,
 			statusHandler: set_depositStatus
 		});

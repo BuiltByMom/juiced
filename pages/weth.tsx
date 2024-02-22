@@ -221,7 +221,7 @@ export default function DepositTab(): ReactElement {
 			connector: provider,
 			chainID: chainID,
 			amount: toBigInt(amount?.raw),
-			contractAddress: toAddress(process.env.ZAP_IN_ADDRESS),
+			contractAddress: toAddress(process.env.ZAP_ADDRESS),
 			statusHandler: set_depositStatus
 		});
 		if (result.isSuccessful) {

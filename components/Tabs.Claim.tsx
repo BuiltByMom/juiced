@@ -40,7 +40,7 @@ export function ClaimTab(props: {
 			connector: provider,
 			chainID: props.pool.chainID,
 			vaultAddress: props.pool.vaultAddress,
-			contractAddress: toAddress(process.env.ZAP_IN_ADDRESS),
+			contractAddress: toAddress(process.env.ZAP_ADDRESS),
 			amount: toBigInt(props.poolData.stakingBalanceOf.raw),
 			shouldDisplaySuccessToast: false,
 			exit: true,

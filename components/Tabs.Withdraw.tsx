@@ -33,7 +33,7 @@ export function WithdrawTab(props: {
 			chainID: props.pool.chainID,
 			amount: toBigInt(amount?.raw),
 			vaultAddress: props.pool.vaultAddress,
-			contractAddress: toAddress(process.env.ZAP_IN_ADDRESS),
+			contractAddress: toAddress(process.env.ZAP_ADDRESS),
 			exit: false,
 			shouldDisplaySuccessToast: false,
 			statusHandler: set_withdrawStatus
