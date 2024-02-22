@@ -7,6 +7,8 @@ export type TPoolListItem = {
 	decimals: number;
 	chainID: number;
 	poolAddress: TAddress;
+	quoteAddress: TAddress;
+	collateralAddress: TAddress;
 	vaultAddress: TAddress;
 	tokenAddress: TAddress;
 	stakingAddress: TAddress;

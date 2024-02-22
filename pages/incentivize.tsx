@@ -28,7 +28,7 @@ export default function Home(): ReactElement {
 	const {balances, getBalance} = useWallet();
 	const {address, provider, chainID} = useWeb3();
 	const [selectedTokenAddress, set_selectedTokenAddress] = useState<TAddress | undefined>(undefined);
-	const [selectedPoolAddress, set_selectedPoolAddress] = useState<TAddress | undefined>(undefined);
+	const [selectedVaultAddress, set_selectedVaultAddress] = useState<TAddress | undefined>(undefined);
 	const [amount, set_amount] = useState<TNormalizedBN | undefined>(undefined);
 	const [approveStatus, set_approveStatus] = useState(defaultTxStatus);
 	const [addIncentiveStatus, set_addIncentiveStatus] = useState(defaultTxStatus);
@@ -53,7 +53,7 @@ export default function Home(): ReactElement {
 
 	const handleSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
 		e.preventDefault();
-		const formPool = selectedPoolAddress;
+		const formPool = selectedVaultAddress;
 		const formToken = selectedTokenAddress;
 
 		if (isZeroAddress(formPool) || isZeroAddress(formToken)) {
@@ -198,7 +198,7 @@ export default function Home(): ReactElement {
 									{'Select pool'}
 								</label>
 								<PoolsPopoverSelector
-									onSelect={poolAddress => set_selectedPoolAddress(poolAddress)}
+									onSelect={vaultAddress => set_selectedVaultAddress(vaultAddress)}
 									options={POOLS_LIST}
 								/>
 							</div>

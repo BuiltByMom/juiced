@@ -305,14 +305,23 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElemen
 							width={56}
 							height={56}
 							src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(props.pool.chainID)}/${
-								props.pool.tokenAddress
+								props.pool.collateralAddress
 							}/logo-128.png`}
 							className={'size-14'}
 						/>
+						<ImageWithFallback
+							alt={''}
+							width={56}
+							height={56}
+							src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(props.pool.chainID)}/${
+								props.pool.quoteAddress
+							}/logo-128.png`}
+							className={'size-14 -ml-8'}
+						/>
 					</div>
 					<div>
-						<h2 className={'text-2xl font-bold'}>{props.pool.name}</h2>
-						<p>{`pool: ${props.pool.poolName}`}</p>
+						<h2 className={'text-2xl font-bold'}>{props.pool.poolName}</h2>
+						<p>{`deposit: ${props.pool.name}`}</p>
 					</div>
 				</div>
 				<button
