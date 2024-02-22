@@ -45,6 +45,11 @@ function MyApp({Component, ...props}: AppProps): ReactElement {
 	return (
 		<>
 			<Head>
+				<script
+					defer
+					data-domain={'juiced.app'}
+					src={'https://plausible.io/js/script.js'}
+				/>
 				<style
 					jsx
 					global>
@@ -79,14 +84,14 @@ function MyApp({Component, ...props}: AppProps): ReactElement {
 					duration: 5000,
 					className: 'toast',
 					success: {
-						icon: <IconCheck className={'size-5 min-h-5 min-w-5 -mr-1 pt-1.5'} />,
+						icon: <IconCheck className={'-mr-1 size-5 min-h-5 min-w-5 pt-1.5'} />,
 						iconTheme: {
 							primary: 'black',
 							secondary: '#F1EBD9'
 						}
 					},
 					error: {
-						icon: <IconCircleCross className={'size-5 min-h-5 min-w-5 -mr-1 pt-1.5'} />,
+						icon: <IconCircleCross className={'-mr-1 size-5 min-h-5 min-w-5 pt-1.5'} />,
 						iconTheme: {
 							primary: 'black',
 							secondary: '#F1EBD9'
