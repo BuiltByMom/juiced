@@ -1,7 +1,7 @@
 import {type ReactElement, useMemo, useState} from 'react';
 import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem} from 'components/common/Commands.Primitive';
 import useWallet from '@builtbymom/web3/contexts/useWallet';
-import {cl} from '@builtbymom/web3/utils';
+import {cl, formatAmount} from '@builtbymom/web3/utils';
 import {IconChevronBoth} from '@icons/IconChevronBoth';
 import * as Popover from '@radix-ui/react-popover';
 import {useIsMounted} from '@react-hookz/web';
@@ -9,7 +9,7 @@ import {ImageWithFallback} from '@common/ImageWithFallback';
 
 import type {TAddress, TToken} from '@builtbymom/web3/types';
 
-type TOption = {value: TAddress; label: string};
+type TOption = {value: TToken; label: string};
 
 export function TokenPopoverSelector({
 	options,
@@ -23,12 +23,13 @@ export function TokenPopoverSelector({
 	const {getBalance} = useWallet();
 
 	const tokensWithBalance = useMemo(
-		(): TOption[] => options.map((token): TOption => ({value: token.address, label: token.symbol})),
+		(): TOption[] => options.map((token): TOption => ({value: token, label: token.symbol})),
 		[options]
 	);
 
 	const currentToken = useMemo(
-		(): TOption | undefined => tokensWithBalance.find((token): boolean => token.value === selectedTokenAddress),
+		(): TOption | undefined =>
+			tokensWithBalance.find((token): boolean => token.value.address === selectedTokenAddress),
 		[selectedTokenAddress, tokensWithBalance]
 	);
 
@@ -66,7 +67,7 @@ export function TokenPopoverSelector({
 					<CommandGroup className={'max-h-72 overflow-y-auto'}>
 						{tokensWithBalance.map(token => (
 							<CommandItem
-								key={token.value}
+								key={token.value.address}
 								value={token.label}
 								className={cl(
 									'relative flex cursor-pointer items-center rounded-lg px-4 py-2 mb-1',
@@ -80,8 +81,8 @@ export function TokenPopoverSelector({
 									if (selectedNetwork === currentToken?.label) {
 										return;
 									}
-									set_selectedTokenAddress(token.value);
-									onSelect(token.value);
+									set_selectedTokenAddress(token.value.address);
+									onSelect(token.value.address);
 									set_isOpen(false);
 								}}>
 								<ImageWithFallback
@@ -89,12 +90,16 @@ export function TokenPopoverSelector({
 									height={24}
 									className={'size-6 mr-4'}
 									alt={token.label}
-									src={`${process.env.SMOL_ASSETS_URL}/token/1/${token.value}/logo-128.png`}
+									src={`${process.env.SMOL_ASSETS_URL}/token/${token.value.chainID}/${token.value.address}/logo-32.png`}
 								/>
 								<div>
 									<b className={'text-sm'}>{token.label}</b>
 									<p className={'text-xs text-neutral-700/60'}>
-										{getBalance({address: token.value, chainID: 1}).display}
+										{formatAmount(
+											getBalance({address: token.value.address, chainID: 1}).display,
+											2,
+											token.value.decimals
+										)}
 									</p>
 								</div>
 							</CommandItem>

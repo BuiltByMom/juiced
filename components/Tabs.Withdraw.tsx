@@ -34,6 +34,7 @@ export function WithdrawTab(props: {
 			amount: toBigInt(amount?.raw),
 			vaultAddress: props.pool.vaultAddress,
 			contractAddress: toAddress(process.env.ZAP_IN_ADDRESS),
+			exit: false,
 			statusHandler: set_withdrawStatus
 		});
 		if (result.isSuccessful) {

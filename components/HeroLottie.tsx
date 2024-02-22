@@ -9,7 +9,16 @@ import hero from '../public/hero.json';
 import type {ReactElement} from 'react';
 
 function HeroLottie(): ReactElement {
-	const Lottie = dynamic(async () => import('lottie-react'), {ssr: false});
+	const Lottie = dynamic(async () => import('react-lottie'), {ssr: false});
+
+	const defaultOptions = {
+		loop: true,
+		autoplay: true,
+		animationData: hero,
+		rendererSettings: {
+			preserveAspectRatio: 'xMidYMid slice'
+		}
+	};
 
 	return (
 		<motion.div
@@ -17,7 +26,10 @@ function HeroLottie(): ReactElement {
 			animate={{opacity: 1}}
 			transition={{duration: 0.2}}
 			className={'h-[397px] bg-blue'}>
-			<Lottie animationData={hero} />
+			<Lottie
+				options={defaultOptions}
+				height={397}
+			/>
 		</motion.div>
 	);
 }

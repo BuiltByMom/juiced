@@ -129,16 +129,13 @@ export async function depositERC20(props: TDepositERC20Args): Promise<TTxRespons
 	assert(props.connector, 'No connector');
 
 	const wagmiProvider = await toWagmiProvider(props.connector);
-	return await handleTx(
-		{...props},
-		{
-			address: props.contractAddress,
-			abi: YVAULT_V3_ABI,
-			functionName: 'deposit',
-			confirmation: 1,
-			args: [props.amount, wagmiProvider.address]
-		}
-	);
+	return await handleTx(props, {
+		address: props.contractAddress,
+		abi: YVAULT_V3_ABI,
+		functionName: 'deposit',
+		confirmation: 1,
+		args: [props.amount, wagmiProvider.address]
+	});
 }
 
 /* 🔵 - Yearn Finance **********************************************************
@@ -153,11 +150,6 @@ export async function exit(props: TExit): Promise<TTxResponse> {
 	assertAddress(props.contractAddress, 'contractAddress');
 
 	return await handleTx(props, {
-		// address: props.contractAddress,
-		// abi: ZAP_ABI,
-		// functionName: 'zapOut',
-		// confirmation: 1,
-		// args: [props.vaultAddress, props.amount, true]
 		address: props.contractAddress,
 		abi: YVAULT_STAKING_ABI,
 		functionName: 'exit',
@@ -218,6 +210,7 @@ export async function zapIn(props: TZapIn): Promise<TTxResponse> {
 type TZapOut = TWriteTransaction & {
 	amount: bigint;
 	vaultAddress: TAddress;
+	exit: boolean;
 };
 export async function zapOut(props: TZapOut): Promise<TTxResponse> {
 	assert(props.connector, 'No connector');
@@ -230,7 +223,7 @@ export async function zapOut(props: TZapOut): Promise<TTxResponse> {
 		abi: ZAP_ABI,
 		functionName: 'zapOut',
 		confirmation: 1,
-		args: [props.vaultAddress, props.amount, false]
+		args: [props.vaultAddress, props.amount, props.exit]
 	});
 }
 

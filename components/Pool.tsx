@@ -176,9 +176,9 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElemen
 			const rewardsDistributor = toAddress(rewardData[0]);
 			const rewardsDuration = toBigInt(rewardData[1]);
 			const periodFinish = toBigInt(rewardData[2]);
-			const rewardRate = toNormalizedBN(toBigInt(rewardData[3]), props.pool.decimals);
+			const rewardRate = toNormalizedBN(toBigInt(rewardData[3]), rewardTokenDecimals);
 			const lastUpdateTime = toBigInt(rewardData[4]);
-			const rewardPerTokenStored = toNormalizedBN(toBigInt(rewardData[5]), props.pool.decimals);
+			const rewardPerTokenStored = toNormalizedBN(toBigInt(rewardData[5]), rewardTokenDecimals);
 			const rewardsPerWeek = rewardRate.normalized * Number(rewardsDuration);
 			const valuePerWeek = rewardsPerWeek * toNormalizedBN(props.prices[rewardTokenAddress] || 0, 6).normalized;
 
@@ -351,15 +351,7 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem}): ReactElemen
 								{formatWithUnit(totalPoolSupply, 2, 2, {locales: ['en-US']})}
 							</span>
 						</div>
-						<div className={'flex flex-col gap-2 font-bold'}>
-							<span className={'text-xs'}>{'Target LTV'}</span>
-							<span
-								suppressHydrationWarning
-								className={'text-lg'}>
-								{/* TODO: NOT DYNAMIC */}
-								{'50%'}
-							</span>
-						</div>
+						<div className={'flex'}></div>
 					</div>
 				</section>
 				<section className={'flex flex-col justify-between gap-6 rounded-lg border-2 border-neutral-900 p-4'}>

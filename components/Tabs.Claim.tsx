@@ -1,10 +1,10 @@
 import {type ReactElement, useCallback, useState} from 'react';
 import {toast} from 'react-hot-toast';
 import {useWeb3} from '@builtbymom/web3/contexts/useWeb3';
-import {cl, formatAmount, toBigInt} from '@builtbymom/web3/utils';
+import {cl, formatAmount, toAddress, toBigInt} from '@builtbymom/web3/utils';
 import {defaultTxStatus} from '@builtbymom/web3/utils/wagmi';
 import {IconSpinner} from '@icons/IconSpinner';
-import {claimRewards, exit} from '@utils/actions';
+import {claimRewards, zapOut} from '@utils/actions';
 import {Counter} from '@common/Counter';
 
 import type {TPoolData, TPoolListItem, TRewardData} from '@utils/types';
@@ -34,10 +34,13 @@ export function ClaimTab(props: {
 	}, [provider, props]);
 
 	const onClaimAndExit = useCallback(async (): Promise<void> => {
-		const result = await exit({
+		const result = await zapOut({
 			connector: provider,
 			chainID: props.pool.chainID,
-			contractAddress: props.pool.stakingAddress,
+			vaultAddress: props.pool.vaultAddress,
+			contractAddress: toAddress(process.env.ZAP_IN_ADDRESS),
+			amount: toBigInt(props.poolData.stakingBalanceOf.raw),
+			exit: true,
 			statusHandler: set_exitStatus
 		});
 		if (result.isSuccessful) {
