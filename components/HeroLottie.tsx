@@ -6,10 +6,14 @@ import {motion} from 'framer-motion';
 
 import hero from '../public/hero.json';
 
+import type {LoaderComponent} from 'next/dynamic';
 import type {ReactElement} from 'react';
+import type {LottieProps} from 'react-lottie';
 
 function HeroLottie(): ReactElement {
-	const Lottie = dynamic(async () => import('react-lottie'), {ssr: false});
+	const Lottie = dynamic(async (): LoaderComponent<LottieProps> => import('react-lottie') as any, {
+		ssr: false
+	});
 
 	const defaultOptions = {
 		loop: true,
