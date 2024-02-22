@@ -156,7 +156,7 @@ function PendingIncentives(): ReactElement {
 	return (
 		<div className={'relative mx-auto w-full max-w-6xl rounded-lg border-4 border-neutral-900 bg-beige'}>
 			<div className={'flex flex-col gap-4 px-4 py-6 md:p-10'}>
-				<h2 className={'text-lg'}>{'Pending Incentives'}</h2>
+				<h2 className={'font-monument text-xl font-bold'}>{'Pending Incentives'}</h2>
 				<p className={'text-sm'}>
 					{'Here you can see the pending incentives that will be added to the pools on the next epoch.'}
 				</p>
@@ -309,8 +309,6 @@ export default function Home(): ReactElement {
 			return;
 		}
 
-		console.warn({fromVault, formToken});
-
 		const result = await addIncentive({
 			connector: provider,
 			// TODO: replace with token chain id
@@ -319,6 +317,7 @@ export default function Home(): ReactElement {
 			pool: toAddress(fromVault),
 			token: toAddress(formToken),
 			contractAddress: toAddress(process.env.INCENTIVE_CONTRACT),
+			shouldDisplaySuccessToast: false,
 			statusHandler: set_addIncentiveStatus
 		});
 		if (result.isSuccessful) {
