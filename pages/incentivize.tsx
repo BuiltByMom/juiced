@@ -243,7 +243,7 @@ function PendingIncentives(): ReactElement {
 						})}
 						<div
 							className={`min-h-52 flex justify-center ${
-								sortedIncentives.length >= 0 ? 'hidden' : isFetchingHistory ? '' : 'hidden'
+								sortedIncentives.length > 0 ? 'hidden' : isFetchingHistory ? '' : 'hidden'
 							}`}>
 							<div className={'flex flex-col items-center gap-2 pt-20 text-center'}>
 								<p className={'w-2/3 text-sm text-neutral-700'}>
