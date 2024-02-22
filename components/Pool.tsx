@@ -5,6 +5,7 @@ import {Tabs} from 'components/Tabs';
 import {usePools} from 'contexts/usePools';
 import {erc20ABI, readContracts} from 'wagmi';
 import {useWeb3} from '@builtbymom/web3/contexts/useWeb3';
+import {useTokenList} from '@builtbymom/web3/contexts/WithTokenList';
 import {useAsyncTrigger} from '@builtbymom/web3/hooks/useAsyncTrigger';
 import {
 	cl,
@@ -45,6 +46,7 @@ type TPoolUIProps = {
 	pool: TPoolListItem;
 };
 function GridViewPool(props: TPoolUIProps): ReactElement {
+	const {getToken} = useTokenList();
 	const {
 		totalIncentivesValue,
 		incentiveListString,
@@ -67,7 +69,13 @@ function GridViewPool(props: TPoolUIProps): ReactElement {
 							alt={''}
 							width={56}
 							height={56}
-							src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(pool.chainID)}/${
+							src={
+								getToken({
+									address: toAddress(pool.collateralAddress),
+									chainID: pool.chainID
+								})?.logoURI || ''
+							}
+							altSrc={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(pool.chainID)}/${
 								pool.collateralAddress
 							}/logo-128.png`}
 							className={'size-14'}
@@ -76,7 +84,13 @@ function GridViewPool(props: TPoolUIProps): ReactElement {
 							alt={''}
 							width={56}
 							height={56}
-							src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(pool.chainID)}/${
+							src={
+								getToken({
+									address: toAddress(pool.quoteAddress),
+									chainID: pool.chainID
+								})?.logoURI || ''
+							}
+							altSrc={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(pool.chainID)}/${
 								pool.quoteAddress
 							}/logo-128.png`}
 							className={'size-14 -ml-8'}
@@ -165,6 +179,7 @@ function GridViewPool(props: TPoolUIProps): ReactElement {
 }
 
 function ListViewPool(props: TPoolUIProps): ReactElement {
+	const {getToken} = useTokenList();
 	const {totalIncentivesValue, incentiveListString, totalPoolSupply, depositedInToken, totalClaimableForUser} = props;
 
 	return (
@@ -179,21 +194,33 @@ function ListViewPool(props: TPoolUIProps): ReactElement {
 						<div className={'flex'}>
 							<ImageWithFallback
 								alt={''}
-								width={48}
-								height={48}
-								src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(props.pool.chainID)}/${
+								width={56}
+								height={56}
+								src={
+									getToken({
+										address: toAddress(props.pool.collateralAddress),
+										chainID: props.pool.chainID
+									})?.logoURI || ''
+								}
+								altSrc={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(props.pool.chainID)}/${
 									props.pool.collateralAddress
 								}/logo-128.png`}
-								className={'size-12'}
+								className={'size-14'}
 							/>
 							<ImageWithFallback
 								alt={''}
-								width={48}
-								height={48}
-								src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(props.pool.chainID)}/${
+								width={56}
+								height={56}
+								src={
+									getToken({
+										address: toAddress(props.pool.quoteAddress),
+										chainID: props.pool.chainID
+									})?.logoURI || ''
+								}
+								altSrc={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(props.pool.chainID)}/${
 									props.pool.quoteAddress
 								}/logo-128.png`}
-								className={'size-12 -ml-6'}
+								className={'size-14 -ml-8'}
 							/>
 						</div>
 						<div>

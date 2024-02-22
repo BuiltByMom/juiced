@@ -21,6 +21,7 @@ function ImageWithFallback(props: ImageProps & {altSrc?: string}): ReactElement 
 			src={imageSrc}
 			loading={'eager'}
 			className={'animate-fadeIn'}
+			unoptimized={!(imageSrc as string).includes('smold.app')}
 			style={{
 				minWidth: props.width,
 				minHeight: props.height,

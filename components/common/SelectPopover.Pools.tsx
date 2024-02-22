@@ -1,6 +1,7 @@
 import {type ReactElement, useMemo, useState} from 'react';
 import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem} from 'components/common/Commands.Primitive';
-import {cl, truncateHex} from '@builtbymom/web3/utils';
+import {useTokenList} from '@builtbymom/web3/contexts/WithTokenList';
+import {cl, toAddress, truncateHex} from '@builtbymom/web3/utils';
 import {IconChevronBoth} from '@icons/IconChevronBoth';
 import * as Popover from '@radix-ui/react-popover';
 import {useIsMounted} from '@react-hookz/web';
@@ -28,6 +29,7 @@ export function PoolsPopoverSelector({
 }): ReactElement {
 	const isMounted = useIsMounted();
 	const [selectedTokenAddress, set_selectedTokenAddress] = useState<TAddress | undefined>(undefined);
+	const {getToken} = useTokenList();
 
 	const tokensWithBalance = useMemo(
 		(): TOption[] =>
@@ -69,18 +71,30 @@ export function PoolsPopoverSelector({
 									alt={''}
 									width={24}
 									height={24}
-									src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(currentToken.chainID)}/${
-										currentToken.collateralAddress
-									}/logo-32.png`}
+									src={
+										getToken({
+											address: toAddress(currentToken.collateralAddress),
+											chainID: currentToken.chainID
+										})?.logoURI || ''
+									}
+									altSrc={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(
+										currentToken.chainID
+									)}/${currentToken.collateralAddress}/logo-32.png`}
 									className={'size-6'}
 								/>
 								<ImageWithFallback
 									alt={''}
 									width={24}
 									height={24}
-									src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(currentToken.chainID)}/${
-										currentToken.quoteAddress
-									}/logo-32.png`}
+									src={
+										getToken({
+											address: toAddress(currentToken.quoteAddress),
+											chainID: currentToken.chainID
+										})?.logoURI || ''
+									}
+									altSrc={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(
+										currentToken.chainID
+									)}/${currentToken.quoteAddress}/logo-32.png`}
 									className={'size-6 -ml-3'}
 								/>
 							</div>
@@ -131,7 +145,13 @@ export function PoolsPopoverSelector({
 											alt={''}
 											width={28}
 											height={28}
-											src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(
+											src={
+												getToken({
+													address: toAddress(token.collateralAddress),
+													chainID: token.chainID
+												})?.logoURI || ''
+											}
+											altSrc={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(
 												token.chainID
 											)}/${token.collateralAddress}/logo-32.png`}
 											className={'size-8'}
@@ -140,7 +160,13 @@ export function PoolsPopoverSelector({
 											alt={''}
 											width={28}
 											height={28}
-											src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(
+											src={
+												getToken({
+													address: toAddress(token.quoteAddress),
+													chainID: token.chainID
+												})?.logoURI || ''
+											}
+											altSrc={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(
 												token.chainID
 											)}/${token.quoteAddress}/logo-32.png`}
 											className={'size-8 -ml-4'}

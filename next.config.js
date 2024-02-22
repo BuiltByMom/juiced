@@ -52,7 +52,7 @@ module.exports = phase =>
 				10: process.env.RPC_URL_OPTIMISM,
 				137: process.env.RPC_URL_POLYGON,
 				250: process.env.RPC_URL_FANTOM,
-				1337: 'http://localhost:8080',
+				1337: 'http://localhost:8545',
 				42161: process.env.RPC_URL_ARBITRUM
 			},
 			ALCHEMY_KEY: process.env.ALCHEMY_KEY,

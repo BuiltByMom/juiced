@@ -1,7 +1,8 @@
 import {type ReactElement, useMemo, useState} from 'react';
 import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem} from 'components/common/Commands.Primitive';
 import useWallet from '@builtbymom/web3/contexts/useWallet';
-import {cl, formatAmount} from '@builtbymom/web3/utils';
+import {useTokenList} from '@builtbymom/web3/contexts/WithTokenList';
+import {cl, formatAmount, toAddress} from '@builtbymom/web3/utils';
 import {IconChevronBoth} from '@icons/IconChevronBoth';
 import * as Popover from '@radix-ui/react-popover';
 import {useIsMounted} from '@react-hookz/web';
@@ -21,6 +22,8 @@ export function TokenPopoverSelector({
 	const isMounted = useIsMounted();
 	const [selectedTokenAddress, set_selectedTokenAddress] = useState<TAddress | undefined>(undefined);
 	const {getBalance} = useWallet();
+	const {getToken} = useTokenList();
+	const [isOpen, set_isOpen] = useState(false);
 
 	const tokensWithBalance = useMemo(
 		(): TOption[] => options.map((token): TOption => ({value: token, label: token.symbol})),
@@ -33,7 +36,6 @@ export function TokenPopoverSelector({
 		[selectedTokenAddress, tokensWithBalance]
 	);
 
-	const [isOpen, set_isOpen] = useState(false);
 	return (
 		<Popover.Root
 			open={isOpen}
@@ -53,7 +55,13 @@ export function TokenPopoverSelector({
 								height={24}
 								className={'size-6 mr-2'}
 								alt={currentToken.label}
-								src={`${process.env.SMOL_ASSETS_URL}/token/${currentToken.value.chainID}/${currentToken.value.address}/logo-32.png`}
+								src={
+									getToken({
+										address: toAddress(currentToken.value.address),
+										chainID: currentToken.value.chainID
+									})?.logoURI || ''
+								}
+								altSrc={`${process.env.SMOL_ASSETS_URL}/token/${currentToken.value.chainID}/${currentToken.value.address}/logo-32.png`}
 							/>
 						)}
 						<p className={'truncate text-base'}>
@@ -101,7 +109,13 @@ export function TokenPopoverSelector({
 									height={28}
 									className={'size-8 mr-4 mt-0.5'}
 									alt={token.label}
-									src={`${process.env.SMOL_ASSETS_URL}/token/${token.value.chainID}/${token.value.address}/logo-32.png`}
+									src={
+										getToken({
+											address: toAddress(token.value.address),
+											chainID: token.value.chainID
+										})?.logoURI || ''
+									}
+									altSrc={`${process.env.SMOL_ASSETS_URL}/token/${token.value.chainID}/${token.value.address}/logo-32.png`}
 								/>
 								<div>
 									<b className={'text-sm'}>{token.label}</b>
