@@ -13,10 +13,10 @@ import type {TPoolListItem} from '@utils/types';
 
 function ListViewHeader({
 	isListView,
-	setListView
+	updateListView
 }: {
 	isListView: boolean;
-	setListView: (value: boolean) => void;
+	updateListView: (value: boolean) => void;
 }): ReactElement {
 	return (
 		<div
@@ -62,14 +62,14 @@ function ListViewHeader({
 						'size-4 cursor-pointer text-neutral-900 absolute transition-opacity',
 						isListView ? 'pointer-events-auto' : 'opacity-0 pointer-events-none'
 					)}
-					onClick={() => setListView(!isListView)}
+					onClick={() => updateListView(!isListView)}
 				/>
 				<IconList
 					className={cl(
 						'size-4 cursor-pointer text-neutral-900 absolute transition-opacity',
 						isListView ? 'opacity-0 pointer-events-none' : 'pointer-events-auto'
 					)}
-					onClick={() => setListView(!isListView)}
+					onClick={() => updateListView(!isListView)}
 				/>
 			</div>
 		</div>
@@ -159,7 +159,7 @@ export default function Pools(): ReactElement {
 				)}>
 				<ListViewHeader
 					isListView={isListView}
-					setListView={listView.set}
+					updateListView={listView.set}
 				/>
 				{poolList.map(pool => (
 					<Pool
