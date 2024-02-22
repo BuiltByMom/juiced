@@ -35,9 +35,6 @@ function PendingIncentives(): ReactElement {
 	 ** Once we have this, we can check if a pending incentive exists.
 	 *************************************************************************/
 	const filterIncentivizeEvents = useAsyncTrigger(async (): Promise<void> => {
-		if (isFetchingHistory) {
-			return;
-		}
 		set_isFetchingHistory(true);
 		const publicClient = getClient(1);
 		const rangeLimit = toBigInt(1_000_000);
@@ -144,7 +141,7 @@ function PendingIncentives(): ReactElement {
 		set_pendingIncentives(_pendingIncentives);
 		set_startFrom(lastBlockChecked);
 		set_isFetchingHistory(false);
-	}, [chainID, getToken, isFetchingHistory, startFrom]);
+	}, [chainID, getToken, startFrom]);
 
 	const sortedIncentives = useMemo(() => {
 		return pendingIncentives.sort((a, b) => {
