@@ -64,8 +64,10 @@ function MyApp({Component, ...props}: AppProps): ReactElement {
 			<WithMom
 				supportedChains={[mainnet, localhost]}
 				tokenLists={[
-					'https://raw.githubusercontent.com/SmolDapp/tokenLists/main/lists/yearn.json',
-					'https://raw.githubusercontent.com/SmolDapp/tokenLists/main/lists/ajna.json'
+					'https://raw.githubusercontent.com/SmolDapp/tokenLists/main/lists/1/tokenlistooor.json',
+					'https://raw.githubusercontent.com/SmolDapp/tokenLists/main/lists/1/yearn.json',
+					'https://raw.githubusercontent.com/SmolDapp/tokenLists/main/lists/1/ajna.json',
+					'https://raw.githubusercontent.com/SmolDapp/tokenLists/main/lists/1/coingecko.json'
 				]}>
 				<WalletContextApp>
 					<PoolContextApp>
