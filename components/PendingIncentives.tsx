@@ -199,7 +199,7 @@ function PendingIncentives(): ReactElement {
 												src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(
 													1
 												)}/${toAddress(currentPool?.quoteAddress)}/logo-128.png`}
-												className={'size-8 -ml-5'}
+												className={'-ml-5 size-8'}
 											/>
 										</div>
 										<div>
@@ -248,7 +248,7 @@ function PendingIncentives(): ReactElement {
 							);
 						})}
 						<div
-							className={`min-h-52 flex justify-center ${
+							className={`flex min-h-52 justify-center ${
 								sortedIncentives.length > 0 ? 'hidden' : isFetchingHistory ? '' : 'hidden'
 							}`}>
 							<div className={'flex flex-col items-center gap-2 pt-20 text-center'}>
@@ -261,7 +261,7 @@ function PendingIncentives(): ReactElement {
 							</div>
 						</div>
 						<div
-							className={`min-h-52 flex justify-center ${
+							className={`flex min-h-52 justify-center ${
 								sortedIncentives.length > 0 ? 'hidden' : isFetchingHistory ? 'hidden' : ''
 							}`}>
 							<div className={'flex flex-col items-center gap-2 pt-20 text-center'}>

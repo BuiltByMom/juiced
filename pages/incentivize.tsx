@@ -253,6 +253,7 @@ export default function Home(): ReactElement {
 											type={'number'}
 											min={0}
 											autoComplete={'off'}
+											step={token?.decimals ? `1e-${token.decimals}` : '1e-6'}
 											value={amount === undefined ? '' : amount.normalized}
 											onChange={e =>
 												set_amount(onInput(e, token?.decimals || 18, token?.balance))
