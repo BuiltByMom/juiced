@@ -3,6 +3,7 @@ import {Pool} from 'components/Pool';
 import {SearchBar} from 'components/SearchBar';
 import {usePools} from 'contexts/usePools';
 import {useFetchPrices} from 'hooks/useFetchPrices';
+import {toNormalizedBN} from '@builtbymom/web3/utils';
 
 import type {TQuery} from 'components/SearchBar';
 import type {TPoolListItem} from '@utils/types';
@@ -19,15 +20,24 @@ export default function Pools(): ReactElement {
 		if (queryArguments.search) {
 			return listPools().filter(pool => pool.name.toLocaleLowerCase().includes(queryArguments.search as string));
 		}
-		if (queryArguments.filter === 'incentive' || queryArguments.filter === undefined) {
+		if (queryArguments.filter === 'incentive') {
 			return listPools().sort((a, b) => {
 				const sumAIncentives = (a.rewardsData || []).reduce((acc, reward) => acc + reward.valuePerWeek, 0);
 				const sumBIncentives = (b.rewardsData || []).reduce((acc, reward) => acc + reward.valuePerWeek, 0);
 				return sumBIncentives - sumAIncentives;
 			});
 		}
+		if (queryArguments.filter === 'tvl') {
+			return listPools().sort((a, b) => {
+				const aTVL =
+					a.stakingTotalSupply.normalized * toNormalizedBN(prices[a.tokenAddress] || 0, 6).normalized;
+				const bTVL =
+					b.stakingTotalSupply.normalized * toNormalizedBN(prices[b.tokenAddress] || 0, 6).normalized;
+				return bTVL - aTVL;
+			});
+		}
 		return listPools();
-	}, [listPools, queryArguments]);
+	}, [listPools, queryArguments, prices]);
 
 	return (
 		<div>

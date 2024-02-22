@@ -5,7 +5,7 @@ import {cl} from '@builtbymom/web3/utils';
 
 import type {ChangeEvent, Dispatch, FormEvent, ReactElement, SetStateAction} from 'react';
 
-type TPossibleFilters = 'incentive' | 'tvl';
+type TPossibleFilters = 'incentive' | 'tvl' | undefined;
 export type TQuery = {
 	filter?: TPossibleFilters;
 	search?: string;
@@ -33,7 +33,7 @@ function SearchBar({
 			const formData = new FormData(form);
 			const search = formData.get('search') as string;
 			const query: TQuery = {search};
-			if (queryArguments.filter && queryArguments.filter !== 'incentive') {
+			if (queryArguments.filter) {
 				query.filter = queryArguments.filter;
 			}
 			router.push(router.pathname, {query}, {shallow: true});
@@ -52,12 +52,17 @@ function SearchBar({
 			if (queryArguments.search) {
 				query.search = queryArguments.search;
 			}
-			if (filter !== 'incentive') {
+			if (filter !== undefined) {
 				query.filter = filter; //After to keep order consistency
 			} //Not using incentive as it's the default
+
+			if (queryArguments.filter === filter) {
+				query.filter = undefined;
+				delete query.filter;
+			}
 			router.push(router.pathname, {query}, {shallow: true});
 		},
-		[queryArguments.search, router]
+		[queryArguments.search, router, queryArguments.filter]
 	);
 
 	/**************************************************************************
@@ -69,7 +74,7 @@ function SearchBar({
 		(e: ChangeEvent<HTMLInputElement>): void => {
 			e.preventDefault();
 			if (e.target.value === '') {
-				if (queryArguments.filter && queryArguments.filter !== 'incentive') {
+				if (queryArguments.filter) {
 					router.push(router.pathname, {query: {filter: queryArguments.filter}}, {shallow: true});
 				} else {
 					router.push(router.pathname, {}, {shallow: true});
@@ -127,7 +132,7 @@ function SearchBar({
 		 **********************************************************************/
 		if (typeof window !== 'undefined' && maybeFilter && typeof maybeFilter === 'string') {
 			const filter = (maybeFilter as string).toLocaleLowerCase();
-			if (filter !== 'incentive') {
+			if (filter !== undefined) {
 				onChange(prev => ({...prev, filter: filter as TPossibleFilters, initialized: true}));
 			} else {
 				onChange(prev => ({...prev, filter: undefined, initialized: true}));
@@ -142,7 +147,7 @@ function SearchBar({
 		if (typeof window !== 'undefined' && !maybeFilter) {
 			const filter = new URLSearchParams(window.location.search).get('filter');
 			if (filter) {
-				if (filter !== 'incentive') {
+				if (filter !== undefined) {
 					onChange(prev => ({...prev, filter: filter as TPossibleFilters, initialized: true}));
 				} else {
 					onChange(prev => ({...prev, filter: undefined, initialized: true}));
@@ -161,9 +166,7 @@ function SearchBar({
 					<button
 						onClick={() => triggerFilter('incentive')}
 						className={`hover-fix text-sm md:text-lg ${
-							queryArguments.filter === 'incentive' || queryArguments.filter === undefined
-								? 'font-bold'
-								: ''
+							queryArguments.filter === 'incentive' ? 'font-bold' : ''
 						}`}>
 						{'Incentive'}
 					</button>
