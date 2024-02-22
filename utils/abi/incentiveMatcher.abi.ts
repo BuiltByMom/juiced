@@ -1,116 +1,104 @@
 export const INCENTIVE_ABI = [
 	{
-		type: 'function',
+		inputs: [
+			{internalType: 'address', name: '_owner', type: 'address'},
+			{internalType: 'address', name: '_matchingToken', type: 'address'}
+		],
+		stateMutability: 'nonpayable',
+		type: 'constructor'
+	},
+	{
+		anonymous: false,
+		inputs: [
+			{indexed: true, internalType: 'address', name: 'pool', type: 'address'},
+			{indexed: true, internalType: 'address', name: 'reward', type: 'address'},
+			{indexed: false, internalType: 'uint256', name: 'amount', type: 'uint256'}
+		],
+		name: 'NewIncentive',
+		type: 'event'
+	},
+	{
+		anonymous: false,
+		inputs: [
+			{indexed: true, internalType: 'address', name: 'pool', type: 'address'},
+			{indexed: true, internalType: 'address', name: 'vault', type: 'address'}
+		],
+		name: 'NewMatchedIncentive',
+		type: 'event'
+	},
+	{stateMutability: 'payable', type: 'fallback'},
+	{
+		inputs: [
+			{internalType: 'address', name: '_pool', type: 'address'},
+			{internalType: 'address', name: '_token', type: 'address'},
+			{internalType: 'uint256', name: '_amount', type: 'uint256'}
+		],
 		name: 'addIncentive',
-		inputs: [
-			{
-				name: '_pool',
-				type: 'address',
-				internalType: 'address'
-			},
-			{
-				name: '_token',
-				type: 'address',
-				internalType: 'address'
-			},
-			{
-				name: '_amount',
-				type: 'uint256',
-				internalType: 'uint256'
-			}
-		],
 		outputs: [],
-		stateMutability: 'nonpayable'
+		stateMutability: 'nonpayable',
+		type: 'function'
 	},
 	{
-		type: 'function',
+		inputs: [
+			{internalType: 'address', name: '', type: 'address'},
+			{internalType: 'address', name: '', type: 'address'}
+		],
 		name: 'incentives',
-		inputs: [
-			{
-				name: 'pool',
-				type: 'address',
-				internalType: 'address'
-			},
-			{
-				name: 'token',
-				type: 'address',
-				internalType: 'address'
-			}
-		],
-		outputs: [
-			{
-				name: '',
-				type: 'uint256',
-				internalType: 'uint256'
-			}
-		],
-		stateMutability: 'nonpayable'
+		outputs: [{internalType: 'uint256', name: '', type: 'uint256'}],
+		stateMutability: 'view',
+		type: 'function'
 	},
 	{
-		type: 'function',
+		inputs: [
+			{internalType: 'address', name: '_pool', type: 'address'},
+			{internalType: 'address', name: '_token', type: 'address'},
+			{internalType: 'uint256', name: '_matchingAmount', type: 'uint256'}
+		],
 		name: 'matchAndSend',
-		inputs: [
-			{
-				name: '_pool',
-				type: 'address',
-				internalType: 'address'
-			},
-			{
-				name: '_token',
-				type: 'address',
-				internalType: 'address'
-			},
-			{
-				name: '_matchingAmount',
-				type: 'uint256',
-				internalType: 'uint256'
-			}
-		],
 		outputs: [],
-		stateMutability: 'nonpayable'
+		stateMutability: 'nonpayable',
+		type: 'function'
 	},
 	{
-		type: 'function',
+		inputs: [],
 		name: 'matchingToken',
-		inputs: [],
-		outputs: [
-			{
-				name: '',
-				type: 'address',
-				internalType: 'address'
-			}
-		],
-		stateMutability: 'nonpayable'
+		outputs: [{internalType: 'contract ERC20', name: '', type: 'address'}],
+		stateMutability: 'view',
+		type: 'function'
 	},
 	{
-		type: 'function',
+		inputs: [],
 		name: 'owner',
-		inputs: [],
-		outputs: [
-			{
-				name: '',
-				type: 'address',
-				internalType: 'address'
-			}
-		],
-		stateMutability: 'nonpayable'
+		outputs: [{internalType: 'address', name: '', type: 'address'}],
+		stateMutability: 'view',
+		type: 'function'
 	},
 	{
-		type: 'function',
-		name: 'setStakingContractForPool',
 		inputs: [
-			{
-				name: '_pool',
-				type: 'address',
-				internalType: 'address'
-			},
-			{
-				name: '_stakingContract',
-				type: 'address',
-				internalType: 'address'
-			}
+			{internalType: 'address', name: '_pool', type: 'address'},
+			{internalType: 'address', name: '_stakingContract', type: 'address'}
 		],
+		name: 'setStakingContractForPool',
 		outputs: [],
-		stateMutability: 'nonpayable'
-	}
+		stateMutability: 'nonpayable',
+		type: 'function'
+	},
+	{
+		inputs: [{internalType: 'address', name: '', type: 'address'}],
+		name: 'stakingContracts',
+		outputs: [{internalType: 'address', name: '', type: 'address'}],
+		stateMutability: 'view',
+		type: 'function'
+	},
+	{
+		inputs: [
+			{internalType: 'address[]', name: '_tokens', type: 'address[]'},
+			{internalType: 'uint256[]', name: '_amounts', type: 'uint256[]'}
+		],
+		name: 'sweep',
+		outputs: [],
+		stateMutability: 'nonpayable',
+		type: 'function'
+	},
+	{stateMutability: 'payable', type: 'receive'}
 ];
