@@ -19,6 +19,7 @@ type TPendingIncentives = {
 	pool: TAddress;
 	token: TAddress;
 	amount: TNormalizedBN;
+	chainID: number;
 	symbol: string;
 };
 function PendingIncentives(): ReactElement {
@@ -36,7 +37,8 @@ function PendingIncentives(): ReactElement {
 	 *************************************************************************/
 	const filterIncentivizeEvents = useAsyncTrigger(async (): Promise<void> => {
 		set_isFetchingHistory(true);
-		const publicClient = getClient(1);
+		const chainIDToUse = toSafeChainID(chainID);
+		const publicClient = getClient(chainIDToUse);
 		const rangeLimit = toBigInt(1_000_000);
 		const deploymentBlockNumber = toBigInt(19_278_231);
 		const currentBlockNumber = await publicClient.getBlockNumber();
@@ -123,7 +125,8 @@ function PendingIncentives(): ReactElement {
 								pool: toAddress(pool),
 								token: toAddress(reward),
 								amount: toNormalizedBN(amount, tokenDecimals.result as number),
-								symbol: tokenSymbol.result as string
+								symbol: tokenSymbol.result as string,
+								chainID: chainIDToUse
 							});
 						}
 						continue;
@@ -132,7 +135,8 @@ function PendingIncentives(): ReactElement {
 						pool: toAddress(pool),
 						token: toAddress(reward),
 						amount: toNormalizedBN(amount, incentiveToken?.decimals),
-						symbol: incentiveToken.symbol
+						symbol: incentiveToken.symbol,
+						chainID: chainIDToUse
 					});
 				}
 			}
@@ -191,16 +195,28 @@ function PendingIncentives(): ReactElement {
 												alt={''}
 												width={36}
 												height={36}
-												src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(
-													1
-												)}/${toAddress(currentPool?.collateralAddress)}/logo-128.png`}
+												src={
+													getToken({
+														address: toAddress(currentPool?.collateralAddress),
+														chainID: currentPool?.chainID || 1
+													})?.logoURI || ''
+												}
+												altSrc={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(
+													currentPool?.chainID || 1
+												)}/${currentPool?.collateralAddress}/logo-128.png`}
 												className={'size-8'}
 											/>
 											<ImageWithFallback
 												alt={''}
 												width={36}
 												height={36}
-												src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(
+												src={
+													getToken({
+														address: toAddress(currentPool?.quoteAddress),
+														chainID: currentPool?.chainID || 1
+													})?.logoURI || ''
+												}
+												altSrc={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(
 													1
 												)}/${toAddress(currentPool?.quoteAddress)}/logo-128.png`}
 												className={'size-8 -ml-5'}
@@ -219,7 +235,13 @@ function PendingIncentives(): ReactElement {
 												alt={''}
 												width={36}
 												height={36}
-												src={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(1)}/${
+												src={
+													getToken({
+														address: toAddress(incentive?.token),
+														chainID: incentive?.chainID || 1
+													})?.logoURI || ''
+												}
+												altSrc={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(1)}/${
 													incentive.token
 												}/logo-128.png`}
 												className={'size-8'}
