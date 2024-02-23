@@ -27,6 +27,9 @@ import {TokenPopoverSelector} from '@common/SelectPopover.Tokens';
 import type {FormEvent, ReactElement} from 'react';
 import type {TAddress, TNormalizedBN} from '@builtbymom/web3/types';
 
+/* Array of addresses of tokens that won't work. For now USDT */
+const NOT_WORKING_TOKENS = ['0xdac17f958d2ee523a2206206994597c13d831ec7'];
+
 export default function Home(): ReactElement {
 	const {balances, getBalance} = useWallet();
 	const {address, provider} = useWeb3();
@@ -40,7 +43,7 @@ export default function Home(): ReactElement {
 		() =>
 			Object.values(balances[1] || [])
 				.filter(({address}) => {
-					return !isEthAddress(address);
+					return !isEthAddress(address) && !NOT_WORKING_TOKENS.includes(address.toLowerCase());
 				})
 				.filter(({address, chainID}) => {
 					return getBalance({address, chainID}).raw > 0n;
