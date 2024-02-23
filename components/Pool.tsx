@@ -44,6 +44,7 @@ type TPoolUIProps = {
 	refreshPoolData: VoidFunction;
 	refreshRewardsData: VoidFunction;
 	pool: TPoolListItem;
+	apr: number;
 };
 function GridViewPool(props: TPoolUIProps): ReactElement {
 	const {getToken} = useTokenList();
@@ -57,7 +58,8 @@ function GridViewPool(props: TPoolUIProps): ReactElement {
 		rewardsData,
 		refreshPoolData,
 		refreshRewardsData,
-		pool
+		pool,
+		apr
 	} = props;
 
 	return (
@@ -93,7 +95,7 @@ function GridViewPool(props: TPoolUIProps): ReactElement {
 							altSrc={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(pool.chainID)}/${
 								pool.quoteAddress
 							}/logo-128.png`}
-							className={'size-14 -ml-8'}
+							className={'-ml-8 size-14'}
 						/>
 					</div>
 					<div>
@@ -107,7 +109,7 @@ function GridViewPool(props: TPoolUIProps): ReactElement {
 							toast.success('Pool link copied to clipboard.');
 						})
 					}>
-					<IconLink className={'size-5 -mt-6 text-neutral-400 transition-colors hover:text-neutral-600'} />
+					<IconLink className={'-mt-6 size-5 text-neutral-400 transition-colors hover:text-neutral-600'} />
 				</button>
 			</div>
 			<div className={'grid grid-cols-1 gap-4 mlg:grid-cols-2'}>
@@ -137,7 +139,15 @@ function GridViewPool(props: TPoolUIProps): ReactElement {
 								{formatWithUnit(totalPoolSupply, 2, 2, {locales: ['en-US']})}
 							</span>
 						</div>
-						<div className={'flex'}></div>
+						<div className={'flex flex-col gap-2 font-bold'}>
+							<span className={'text-xs'}>{'APR'}</span>
+							<span
+								suppressHydrationWarning
+								className={'text-lg'}>
+								{formatWithUnit(apr, 2, 2, {locales: ['en-US']})}
+								{'%'}
+							</span>
+						</div>
 					</div>
 				</section>
 				<section className={'flex flex-col justify-between gap-6 rounded-lg border-2 border-neutral-900 p-4'}>
@@ -220,7 +230,7 @@ function ListViewPool(props: TPoolUIProps): ReactElement {
 								altSrc={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(props.pool.chainID)}/${
 									props.pool.quoteAddress
 								}/logo-128.png`}
-								className={'size-14 -ml-8'}
+								className={'-ml-8 size-14'}
 							/>
 						</div>
 						<div>
@@ -562,6 +572,16 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem; listView: boo
 	}, [props.prices, rewardsData, address]);
 
 	/**************************************************************************
+	 ** Compute the APR for the pool.
+	 ** If no totalIncentivesValue and totalPoolSupply, we return 0.
+	 *************************************************************************/
+	const apr = useMemo(
+		() =>
+			totalIncentivesValue && totalPoolSupply ? (((totalIncentivesValue / 7) * 365) / totalPoolSupply) * 100 : 0,
+		[totalIncentivesValue, totalPoolSupply]
+	);
+
+	/**************************************************************************
 	 ** UI
 	 *************************************************************************/
 	if (props.listView) {
@@ -577,6 +597,7 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem; listView: boo
 				refreshPoolData={refreshPoolData}
 				refreshRewardsData={refreshRewardsData}
 				pool={props.pool}
+				apr={apr}
 			/>
 		);
 	}
@@ -592,6 +613,7 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem; listView: boo
 			refreshPoolData={refreshPoolData}
 			refreshRewardsData={refreshRewardsData}
 			pool={props.pool}
+			apr={apr}
 		/>
 	);
 }
