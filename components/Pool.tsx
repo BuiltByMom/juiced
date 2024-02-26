@@ -152,7 +152,7 @@ function GridViewPool(props: TPoolUIProps): ReactElement {
 				</section>
 				<section className={'flex flex-col justify-between gap-6 rounded-lg border-2 border-neutral-900 p-4'}>
 					<div className={'flex flex-col gap-2 font-bold'}>
-						<span>{`Deposited, ${pool.tokenSymbol}`}</span>
+						<span>{`Your deposit, ${pool.tokenSymbol}`}</span>
 						<span
 							suppressHydrationWarning
 							className={'text-3xl'}>
@@ -190,7 +190,8 @@ function GridViewPool(props: TPoolUIProps): ReactElement {
 
 function ListViewPool(props: TPoolUIProps): ReactElement {
 	const {getToken} = useTokenList();
-	const {totalIncentivesValue, incentiveListString, totalPoolSupply, depositedInToken, totalClaimableForUser} = props;
+	const {totalIncentivesValue, incentiveListString, totalPoolSupply, depositedInToken, totalClaimableForUser, apr} =
+		props;
 
 	return (
 		<>
@@ -199,7 +200,7 @@ function ListViewPool(props: TPoolUIProps): ReactElement {
 					'hidden md:flex flex-col gap-2 rounded-lg border-2 border-neutral-900 bg-beige p-4',
 					'md:flex-row md:h-[116px]'
 				)}>
-				<section className={'flex w-[40%] items-center justify-between'}>
+				<section className={'flex w-4/12 items-center justify-between'}>
 					<div className={'flex items-center gap-4'}>
 						<div className={'flex'}>
 							<ImageWithFallback
@@ -243,12 +244,12 @@ function ListViewPool(props: TPoolUIProps): ReactElement {
 				<section
 					className={cl(
 						'grid grid-cols-2 gap-2 rounded-lg border-2 border-neutral-900 bg-yellow p-4',
-						'w-3/12'
+						'w-4/12'
 					)}>
 					<div className={'col-span-2 grid grid-cols-7 justify-between gap-2 font-bold'}>
 						<span
 							suppressHydrationWarning
-							className={'col-span-5'}>
+							className={'col-span-3'}>
 							{`$${formatAmount(totalIncentivesValue, 2, 2)}`}
 						</span>
 						<span
@@ -256,10 +257,16 @@ function ListViewPool(props: TPoolUIProps): ReactElement {
 							className={'col-span-2'}>
 							{formatWithUnit(totalPoolSupply, 2, 2, {locales: ['en-US']})}
 						</span>
+						<span
+							suppressHydrationWarning
+							className={'col-span-2'}>
+							{formatWithUnit(apr, 2, 2, {locales: ['en-US']})}
+							{'%'}
+						</span>
 					</div>
 					<span
 						suppressHydrationWarning
-						className={'col-span-2 text-xs font-normal'}>
+						className={'col-span-2 text-xs font-normal text-neutral-700'}>
 						{incentiveListString}&nbsp;
 					</span>
 				</section>
@@ -267,17 +274,18 @@ function ListViewPool(props: TPoolUIProps): ReactElement {
 				<section
 					className={cl(
 						'grid rounded-lg grid-cols-5 justify-between gap-2 font-bold border-2 border-neutral-900 bg-beige p-4',
-						'w-3/12'
+						'w-4/12'
 					)}>
 					<span
 						suppressHydrationWarning
-						className={'col-span-3'}>
+						className={'col-span-3 flex flex-col gap-2'}>
 						<Counter
 							value={depositedInToken.normalized}
 							decimals={4}
 						/>
 						<span className={'text-xs font-normal text-neutral-500'}>{` ${props.pool.tokenSymbol}`}</span>
 					</span>
+
 					<span
 						suppressHydrationWarning
 						className={'col-span-2'}>

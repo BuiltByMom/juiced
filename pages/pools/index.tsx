@@ -26,33 +26,38 @@ function ListViewHeader({
 			)}>
 			<div
 				className={cl(
-					'w-[40%] items-center justify-between',
+					'w-4/12 items-center justify-between',
 					isListView ? '' : 'invisible pointer-events-none'
 				)}>
-				<b className={'text-xs'}>{'Pools'}</b>
+				<b className={'text-xs'}>{'Pool'}</b>
 			</div>
-			<div className={cl('grid w-3/12 grid-cols-7 gap-2', isListView ? '' : 'invisible pointer-events-none')}>
+			<div className={cl('grid w-4/12 grid-cols-7 gap-2', isListView ? '' : 'invisible pointer-events-none')}>
 				<button
 					onClick={() => document.getElementById('trigger-filterIncentive')?.click()}
-					className={'col-span-5 text-xs'}>
+					className={'col-span-3 text-left text-xs'}>
 					{'Incentives'}
 				</button>
 				<button
 					onClick={() => document.getElementById('trigger-filterTVL')?.click()}
-					className={'col-span-2 text-xs'}>
+					className={'col-span-2 text-left text-xs'}>
 					{'TVL'}
+				</button>
+				<button
+					onClick={() => document.getElementById('trigger-filterAPR')?.click()}
+					className={'col-span-2 text-left text-xs'}>
+					{'APR'}
 				</button>
 			</div>
 			<div
-				className={cl('grid w-3/12 grid-cols-5 gap-2 pl-4', isListView ? '' : 'invisible pointer-events-none')}>
+				className={cl('grid w-4/12 grid-cols-5 gap-2 pl-4', isListView ? '' : 'invisible pointer-events-none')}>
 				<button
 					onClick={() => document.getElementById('trigger-filterDeposited')?.click()}
-					className={'col-span-3 text-xs'}>
-					{'Deposited'}
+					className={'col-span-3 text-left text-xs'}>
+					{'Your deposit'}
 				</button>
 				<button
 					onClick={() => document.getElementById('trigger-filterClaimable')?.click()}
-					className={'col-span-2 text-xs'}>
+					className={'col-span-2 text-left text-xs'}>
 					{'Claimable'}
 				</button>
 			</div>
@@ -91,7 +96,11 @@ export default function Pools(): ReactElement {
 			return [];
 		}
 		if (queryArguments.search) {
-			return listPools().filter(pool => pool.name.toLocaleLowerCase().includes(queryArguments.search as string));
+			return listPools().filter(
+				pool =>
+					pool.poolAddress.toLocaleLowerCase().includes(queryArguments.search as string) ||
+					pool.poolName.toLocaleLowerCase().includes(queryArguments.search as string)
+			);
 		}
 		if (queryArguments.filter === 'incentive') {
 			return listPools().sort((a, b) => {
