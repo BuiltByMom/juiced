@@ -162,20 +162,20 @@ function SearchBar({
 		<aside className={'mx-auto w-full max-w-6xl'}>
 			<div className={'box flex flex-col-reverse items-center justify-between gap-2 p-6 md:flex-row'}>
 				<div className={'flex w-full items-center gap-2 text-left'}>
-					<b className={'text-sm md:text-lg'}>{'Sort by:'}</b>
+					<b className={'text-sm md:text-base'}>{'Sort by:'}</b>
 					<button
 						id={'trigger-filterIncentive'}
 						onClick={() => triggerFilter('incentive')}
-						className={`hover-fix text-sm md:text-lg ${
-							queryArguments.filter === 'incentive' ? 'font-bold' : ''
+						className={`hover-fix text-sm md:text-base ${
+							queryArguments.filter === 'incentive' ? 'font-bold underline' : ''
 						}`}>
 						{'Incentive'}
 					</button>
 					<button
 						id={'trigger-filterTVL'}
 						onClick={() => triggerFilter('tvl')}
-						className={`hover-fix text-sm md:text-lg ${
-							queryArguments.filter === 'tvl' ? 'font-bold' : ''
+						className={`hover-fix text-sm md:text-base ${
+							queryArguments.filter === 'tvl' ? 'font-bold underline' : ''
 						}`}>
 						{'TVL'}
 					</button>
