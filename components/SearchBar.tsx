@@ -5,7 +5,7 @@ import {cl} from '@builtbymom/web3/utils';
 
 import type {ChangeEvent, Dispatch, FormEvent, ReactElement, SetStateAction} from 'react';
 
-type TPossibleFilters = 'incentive' | 'tvl' | 'deposited' | 'claimable' | undefined;
+type TPossibleFilters = 'incentive' | 'tvl' | 'deposited' | 'claimable' | 'apr' | undefined;
 export type TQuery = {
 	filter?: TPossibleFilters;
 	search?: string;
@@ -170,6 +170,14 @@ function SearchBar({
 							!queryArguments.filter || queryArguments.filter === 'deposited' ? 'font-bold underline' : ''
 						}`}>
 						{'Deposited'}
+					</button>
+					<button
+						id={'trigger-filterAPR'}
+						onClick={() => triggerFilter('apr')}
+						className={`hover-fix text-sm md:text-base ${
+							queryArguments.filter === 'apr' ? 'font-bold underline' : ''
+						}`}>
+						{'APR'}
 					</button>
 					<button
 						id={'trigger-filterIncentive'}

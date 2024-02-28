@@ -1,10 +1,9 @@
 import {type ReactElement, useCallback, useEffect, useMemo, useState} from 'react';
+import {ListViewHeader} from 'components/ListViewHeader';
 import {Pool} from 'components/Pool';
 import {SearchBar} from 'components/SearchBar';
 import {useFetchPrices} from 'hooks/useFetchPrices';
 import {cl, toNormalizedBN} from '@builtbymom/web3/utils';
-import {IconGrid} from '@icons/IconGrid';
-import {IconList} from '@icons/IconList';
 import {IconSpinner} from '@icons/IconSpinner';
 import {useLocalStorageValue} from '@react-hookz/web';
 import {POOLS_LIST} from '@utils/pools';
@@ -12,76 +11,6 @@ import {POOLS_LIST} from '@utils/pools';
 import type {TQuery} from 'components/SearchBar';
 import type {TDict} from '@builtbymom/web3/types';
 import type {TPool, TPoolListItem} from '@utils/types';
-
-function ListViewHeader({
-	isListView,
-	updateListView
-}: {
-	isListView: boolean;
-	updateListView: (value: boolean) => void;
-}): ReactElement {
-	return (
-		<div
-			className={cl(
-				'hidden md:flex flex-row gap-4 px-10',
-				isListView ? 'col-span-1' : 'col-span-1 lg:col-span-2 -mb-4'
-			)}>
-			<div
-				className={cl(
-					'w-4/12 items-center justify-between',
-					isListView ? '' : 'invisible pointer-events-none'
-				)}>
-				<b className={'text-xs'}>{'Pool'}</b>
-			</div>
-			<div className={cl('grid w-4/12 grid-cols-7 gap-2', isListView ? '' : 'invisible pointer-events-none')}>
-				<button
-					onClick={() => document.getElementById('trigger-filterIncentive')?.click()}
-					className={'col-span-3 text-left text-xs'}>
-					{'Incentives'}
-				</button>
-				<button
-					onClick={() => document.getElementById('trigger-filterTVL')?.click()}
-					className={'col-span-2 text-left text-xs'}>
-					{'TVL'}
-				</button>
-				<button
-					onClick={() => document.getElementById('trigger-filterAPR')?.click()}
-					className={'col-span-2 text-left text-xs'}>
-					{'APR'}
-				</button>
-			</div>
-			<div
-				className={cl('grid w-4/12 grid-cols-5 gap-2 pl-4', isListView ? '' : 'invisible pointer-events-none')}>
-				<button
-					onClick={() => document.getElementById('trigger-filterDeposited')?.click()}
-					className={'col-span-3 text-left text-xs'}>
-					{'Your deposit'}
-				</button>
-				<button
-					onClick={() => document.getElementById('trigger-filterClaimable')?.click()}
-					className={'col-span-2 text-left text-xs'}>
-					{'Claimable'}
-				</button>
-			</div>
-			<div className={'relative flex w-20 flex-row justify-end gap-4 text-right'}>
-				<IconGrid
-					className={cl(
-						'size-4 cursor-pointer text-neutral-900 absolute transition-opacity',
-						isListView ? 'pointer-events-auto' : 'opacity-0 pointer-events-none'
-					)}
-					onClick={() => updateListView(!isListView)}
-				/>
-				<IconList
-					className={cl(
-						'size-4 cursor-pointer text-neutral-900 absolute transition-opacity',
-						isListView ? 'opacity-0 pointer-events-none' : 'pointer-events-auto'
-					)}
-					onClick={() => updateListView(!isListView)}
-				/>
-			</div>
-		</div>
-	);
-}
 
 export default function Pools(): ReactElement {
 	const listView = useLocalStorageValue('isListView', {
@@ -158,6 +87,15 @@ export default function Pools(): ReactElement {
 				return sumBClaimable - sumAClaimable;
 			});
 		}
+		if (queryArguments.filter === 'apr') {
+			return clonedPools.sort((a, b) => {
+				const poolAData = poolsData[a.stakingAddress];
+				const poolBData = poolsData[b.stakingAddress];
+
+				return poolBData.apr - poolAData.apr;
+			});
+		}
+
 		if (queryArguments.filter === 'tvl') {
 			return clonedPools.sort((a, b) => {
 				const poolAData = poolsData[a.stakingAddress];
