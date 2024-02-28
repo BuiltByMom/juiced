@@ -5,6 +5,7 @@ import {useFetchPrices} from 'hooks/useFetchPrices';
 import {cl, toNormalizedBN} from '@builtbymom/web3/utils';
 import {IconGrid} from '@icons/IconGrid';
 import {IconList} from '@icons/IconList';
+import {IconSpinner} from '@icons/IconSpinner';
 import {useLocalStorageValue} from '@react-hookz/web';
 import {POOLS_LIST} from '@utils/pools';
 
@@ -197,12 +198,19 @@ export default function Pools(): ReactElement {
 				onChange={set_queryArguments}
 			/>
 
+			{!isAllPoolsLoaded && (
+				<div className={'mt-16 flex justify-center'}>
+					<IconSpinner className={'text-neutral-900'} />
+				</div>
+			)}
+
 			<div
 				key={isListView ? 'list' : 'grid'}
 				id={isListView ? 'list' : 'grid'}
 				className={cl(
 					'mx-auto mb-10 grid w-full max-w-6xl grid-cols-1 mt-4',
-					isListView ? 'gap-2 lg:grid-cols-1' : 'gap-6 lg:grid-cols-2'
+					isListView ? 'gap-2 lg:grid-cols-1' : 'gap-6 lg:grid-cols-2',
+					!isAllPoolsLoaded ? 'hidden' : ''
 				)}>
 				<ListViewHeader
 					isListView={isListView}
