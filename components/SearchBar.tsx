@@ -185,7 +185,7 @@ function SearchBar({
 						className={`hover-fix text-sm md:text-base ${
 							queryArguments.filter === 'incentive' ? 'font-bold underline' : ''
 						}`}>
-						{'Incentive'}
+						{'Incentives'}
 					</button>
 					<button
 						id={'trigger-filterTVL'}
