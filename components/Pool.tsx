@@ -2,7 +2,6 @@ import {type ReactElement, useMemo, useState} from 'react';
 import {toast} from 'react-hot-toast';
 import Link from 'next/link';
 import {Tabs} from 'components/Tabs';
-import {usePools} from 'contexts/usePools';
 import {erc20ABI, readContracts} from 'wagmi';
 import {useWeb3} from '@builtbymom/web3/contexts/useWeb3';
 import {useTokenList} from '@builtbymom/web3/contexts/WithTokenList';
@@ -31,7 +30,7 @@ import {Counter} from '@common/Counter';
 import {ImageWithFallback} from '@common/ImageWithFallback';
 
 import type {TNormalizedBN, TPrices} from '@builtbymom/web3/types';
-import type {TPoolData, TPoolListItem, TRewardData} from '@utils/types';
+import type {TPool, TPoolData, TPoolListItem, TRewardData} from '@utils/types';
 
 type TPoolUIProps = {
 	totalIncentivesValue: number;
@@ -317,8 +316,14 @@ function ListViewPool(props: TPoolUIProps): ReactElement {
 	);
 }
 
-export function Pool(props: {prices: TPrices; pool: TPoolListItem; listView: boolean}): ReactElement {
-	const {registerNewPool} = usePools();
+export function Pool(props: {
+	prices: TPrices;
+	pool: TPoolListItem;
+	isListView: boolean;
+	registerNewPool?: (pool: TPool) => void;
+}): ReactElement | null {
+	const {registerNewPool, prices, pool, isListView} = props;
+
 	const {address} = useWeb3();
 	const [poolData, set_poolData] = useState<TPoolData>({
 		stakingTotalSupply: zeroNormalizedBN,
@@ -329,6 +334,7 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem; listView: boo
 	});
 	const [rewardsData, set_rewardsData] = useState<TRewardData[]>([]);
 	const [nonce, set_nonce] = useState<number>(0);
+	const [isPoolDataLoading, set_isPoolDataLoading] = useState(true);
 
 	useIntervalEffect(() => set_nonce(nonce + 1), 7000);
 
@@ -340,49 +346,50 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem; listView: boo
 	 *************************************************************************/
 	const refreshPoolData = useAsyncTrigger(async () => {
 		nonce;
+
 		const [_stakingTotalSupply, _stakingBalanceOf, _tokenBalanceOf, _vaultPPS, ..._stakingRewardTokens] =
 			await readContracts({
 				allowFailure: true,
 				contracts: [
 					{
 						abi: YVAULT_STAKING_ABI,
-						chainId: props.pool.chainID,
-						address: props.pool.stakingAddress,
+						chainId: pool.chainID,
+						address: pool.stakingAddress,
 						functionName: 'totalSupply'
 					},
 					{
 						abi: YVAULT_STAKING_ABI,
-						chainId: props.pool.chainID,
-						address: props.pool.stakingAddress,
+						chainId: pool.chainID,
+						address: pool.stakingAddress,
 						functionName: 'balanceOf',
 						args: [toAddress(address)]
 					},
 					{
 						abi: erc20ABI,
-						chainId: props.pool.chainID,
-						address: props.pool.tokenAddress,
+						chainId: pool.chainID,
+						address: pool.tokenAddress,
 						functionName: 'balanceOf',
 						args: [toAddress(address)]
 					},
 					{
 						abi: YVAULT_V3_ABI,
-						chainId: props.pool.chainID,
-						address: props.pool.vaultAddress,
+						chainId: pool.chainID,
+						address: pool.vaultAddress,
 						functionName: 'pricePerShare'
 					},
 					...[0n, 1n, 2n].map(i => ({
 						abi: YVAULT_STAKING_ABI,
-						chainId: props.pool.chainID,
-						address: props.pool.stakingAddress,
+						chainId: pool.chainID,
+						address: pool.stakingAddress,
 						functionName: 'rewardTokens',
 						args: [i]
 					}))
 				]
 			});
-		const stakingTotalSupply = toNormalizedBN(decodeAsBigInt(_stakingTotalSupply), props.pool.decimals);
-		const stakingBalanceOf = toNormalizedBN(decodeAsBigInt(_stakingBalanceOf), props.pool.decimals);
-		const tokenBalanceOf = toNormalizedBN(decodeAsBigInt(_tokenBalanceOf), props.pool.decimals);
-		const vaultPPS = toNormalizedBN(decodeAsBigInt(_vaultPPS), props.pool.decimals);
+		const stakingTotalSupply = toNormalizedBN(decodeAsBigInt(_stakingTotalSupply), pool.decimals);
+		const stakingBalanceOf = toNormalizedBN(decodeAsBigInt(_stakingBalanceOf), pool.decimals);
+		const tokenBalanceOf = toNormalizedBN(decodeAsBigInt(_tokenBalanceOf), pool.decimals);
+		const vaultPPS = toNormalizedBN(decodeAsBigInt(_vaultPPS), pool.decimals);
 		const stakingRewardTokens = _stakingRewardTokens
 			.map(rewardToken => decodeAsAddress(rewardToken))
 			.filter(e => !isZeroAddress(e));
@@ -394,15 +401,9 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem; listView: boo
 			tokenBalanceOf: isZeroAddress(address) ? zeroNormalizedBN : tokenBalanceOf,
 			vaultPPS
 		});
-	}, [
-		address,
-		props.pool.chainID,
-		props.pool.decimals,
-		props.pool.stakingAddress,
-		props.pool.tokenAddress,
-		props.pool.vaultAddress,
-		nonce
-	]);
+
+		set_isPoolDataLoading(false);
+	}, [address, pool.chainID, pool.decimals, pool.stakingAddress, pool.tokenAddress, pool.vaultAddress, nonce]);
 
 	/**************************************************************************
 	 ** Once we have the poolData, we can now grab the rewardsData. In order to
@@ -412,6 +413,11 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem; listView: boo
 	 *************************************************************************/
 	const refreshRewardsData = useAsyncTrigger(async () => {
 		nonce;
+
+		if (isPoolDataLoading) {
+			return;
+		}
+
 		if (poolData.stakingRewardTokens.length === 0) {
 			set_rewardsData([]);
 		}
@@ -423,27 +429,27 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem; listView: boo
 						...[
 							{
 								abi: erc20ABI,
-								chainId: props.pool.chainID,
+								chainId: pool.chainID,
 								address: rewardToken,
 								functionName: 'symbol'
 							},
 							{
 								abi: erc20ABI,
-								chainId: props.pool.chainID,
+								chainId: pool.chainID,
 								address: rewardToken,
 								functionName: 'decimals'
 							},
 							{
 								abi: YVAULT_STAKING_ABI,
-								chainId: props.pool.chainID,
-								address: props.pool.stakingAddress,
+								chainId: pool.chainID,
+								address: pool.stakingAddress,
 								functionName: 'earned',
 								args: [toAddress(address), toAddress(rewardToken)]
 							},
 							{
 								abi: YVAULT_STAKING_ABI,
-								chainId: props.pool.chainID,
-								address: props.pool.stakingAddress,
+								chainId: pool.chainID,
+								address: pool.stakingAddress,
 								functionName: 'rewardData',
 								args: [toAddress(rewardToken)]
 							}
@@ -467,7 +473,7 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem; listView: boo
 			const lastUpdateTime = toBigInt(rewardData[4]);
 			const rewardPerTokenStored = toNormalizedBN(toBigInt(rewardData[5]), rewardTokenDecimals);
 			const rewardsPerWeek = rewardRate.normalized * Number(rewardsDuration);
-			const valuePerWeek = rewardsPerWeek * toNormalizedBN(props.prices[rewardTokenAddress] || 0, 6).normalized;
+			const valuePerWeek = rewardsPerWeek * toNormalizedBN(prices[rewardTokenAddress] || 0, 6).normalized;
 
 			rewardsDataChunks.push({
 				rewardTokenAddress: rewardTokenAddress,
@@ -488,14 +494,30 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem; listView: boo
 		}
 
 		set_rewardsData(rewardsDataChunks);
-		registerNewPool({
-			...props.pool,
+
+		let totalIncentivesValue = 0;
+		for (const reward of rewardsDataChunks) {
+			const tokenPrice = prices?.[reward.rewardTokenAddress] || 0;
+			totalIncentivesValue += reward.rewardsPerWeek * toNormalizedBN(tokenPrice, 6).normalized;
+		}
+
+		const tokenPrice = prices?.[pool.tokenAddress] || 0;
+		const totalPoolSupply = poolData.stakingTotalSupply.normalized * toNormalizedBN(tokenPrice, 6).normalized;
+
+		const apr = totalIncentivesValue && totalPoolSupply ? ((totalIncentivesValue / 7) * 365) / totalPoolSupply : 0;
+
+		registerNewPool?.({
+			...pool,
 			stakingTotalSupply: poolData.stakingTotalSupply,
 			stakingBalanceOf: poolData.stakingBalanceOf,
 			stakingRewardTokens: poolData.stakingRewardTokens,
 			tokenBalanceOf: poolData.tokenBalanceOf,
 			vaultPPS: poolData.vaultPPS,
-			rewardsData: rewardsDataChunks
+			rewardsData: rewardsDataChunks,
+			totalIncentivesValue,
+			totalPoolSupply,
+			apr,
+			isFetched: true
 		});
 	}, [
 		nonce,
@@ -505,9 +527,10 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem; listView: boo
 		poolData.tokenBalanceOf,
 		poolData.vaultPPS,
 		registerNewPool,
-		props.pool,
-		props.prices,
-		address
+		pool,
+		prices,
+		address,
+		isPoolDataLoading
 	]);
 
 	/**************************************************************************
@@ -517,11 +540,10 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem; listView: boo
 	 *************************************************************************/
 	const depositedInToken = useMemo((): TNormalizedBN => {
 		return toNormalizedBN(
-			((poolData.stakingBalanceOf.raw || 0n) * (poolData.vaultPPS.raw || 0n)) /
-				toBigInt(10 ** props.pool.decimals),
-			props.pool.decimals
+			((poolData.stakingBalanceOf.raw || 0n) * (poolData.vaultPPS.raw || 0n)) / toBigInt(10 ** pool.decimals),
+			pool.decimals
 		);
-	}, [poolData.stakingBalanceOf.raw, poolData.vaultPPS.raw, props.pool.decimals]);
+	}, [poolData.stakingBalanceOf.raw, poolData.vaultPPS.raw, pool.decimals]);
 
 	/**************************************************************************
 	 ** Simple memo to format the list of rewards into a string without
@@ -546,9 +568,9 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem; listView: boo
 	 ** be displayed to the user.
 	 *************************************************************************/
 	const totalPoolSupply = useMemo((): number => {
-		const tokenPrice = props?.prices?.[props.pool.tokenAddress] || 0;
+		const tokenPrice = prices?.[pool.tokenAddress] || 0;
 		return poolData.stakingTotalSupply.normalized * toNormalizedBN(tokenPrice, 6).normalized;
-	}, [poolData.stakingTotalSupply.normalized, props.pool.tokenAddress, props?.prices]);
+	}, [poolData.stakingTotalSupply.normalized, pool.tokenAddress, prices]);
 
 	/**************************************************************************
 	 ** Compute the total value of the incentives for the pool as a simple
@@ -557,11 +579,11 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem; listView: boo
 	const totalIncentivesValue = useMemo((): number => {
 		let sum = 0;
 		for (const reward of rewardsData) {
-			const tokenPrice = props?.prices?.[reward.rewardTokenAddress] || 0;
+			const tokenPrice = prices?.[reward.rewardTokenAddress] || 0;
 			sum += reward.rewardsPerWeek * toNormalizedBN(tokenPrice, 6).normalized;
 		}
 		return sum;
-	}, [props.prices, rewardsData]);
+	}, [prices, rewardsData]);
 
 	/**************************************************************************
 	 ** Compute the value of the rewards that can be claimed by the user.
@@ -573,11 +595,11 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem; listView: boo
 		}
 		let sum = 0;
 		for (const reward of rewardsData) {
-			const tokenPrice = props?.prices?.[reward.rewardTokenAddress] || 0;
+			const tokenPrice = prices?.[reward.rewardTokenAddress] || 0;
 			sum += reward.rewardEarned.normalized * toNormalizedBN(tokenPrice, 6).normalized;
 		}
 		return sum;
-	}, [props.prices, rewardsData, address]);
+	}, [prices, rewardsData, address]);
 
 	/**************************************************************************
 	 ** Compute the APR for the pool.
@@ -592,7 +614,12 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem; listView: boo
 	/**************************************************************************
 	 ** UI
 	 *************************************************************************/
-	if (props.listView) {
+
+	if (!rewardsData.length) {
+		return null;
+	}
+
+	if (isListView) {
 		return (
 			<ListViewPool
 				totalIncentivesValue={totalIncentivesValue}
@@ -604,7 +631,7 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem; listView: boo
 				rewardsData={rewardsData}
 				refreshPoolData={refreshPoolData}
 				refreshRewardsData={refreshRewardsData}
-				pool={props.pool}
+				pool={pool}
 				apr={apr}
 			/>
 		);
@@ -620,7 +647,7 @@ export function Pool(props: {prices: TPrices; pool: TPoolListItem; listView: boo
 			rewardsData={rewardsData}
 			refreshPoolData={refreshPoolData}
 			refreshRewardsData={refreshRewardsData}
-			pool={props.pool}
+			pool={pool}
 			apr={apr}
 		/>
 	);

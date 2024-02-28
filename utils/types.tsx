@@ -39,4 +39,11 @@ export type TRewardData = {
 	};
 };
 
-export type TPool = TPoolListItem & TPoolData & {rewardsData: TRewardData[]};
+export type TPool = TPoolListItem &
+	TPoolData & {
+		rewardsData: TRewardData[];
+		totalIncentivesValue: number;
+		totalPoolSupply: number;
+		apr: number;
+		isFetched: boolean;
+	};

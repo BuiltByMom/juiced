@@ -164,6 +164,14 @@ function SearchBar({
 				<div className={'flex w-full items-center gap-2 text-left'}>
 					<b className={'text-sm md:text-base'}>{'Sort by:'}</b>
 					<button
+						id={'trigger-filterDeposited'}
+						onClick={() => triggerFilter('deposited')}
+						className={`hover-fix text-sm md:text-base ${
+							!queryArguments.filter || queryArguments.filter === 'deposited' ? 'font-bold underline' : ''
+						}`}>
+						{'Deposited'}
+					</button>
+					<button
 						id={'trigger-filterIncentive'}
 						onClick={() => triggerFilter('incentive')}
 						className={`hover-fix text-sm md:text-base ${
@@ -179,17 +187,6 @@ function SearchBar({
 						}`}>
 						{'TVL'}
 					</button>
-
-					<button
-						id={'trigger-filterDeposited'}
-						onClick={() => triggerFilter('deposited')}
-						className={'pointer-events-none hidden'}
-					/>
-					<button
-						id={'trigger-filterClaimable'}
-						onClick={() => triggerFilter('claimable')}
-						className={'pointer-events-none hidden'}
-					/>
 				</div>
 				<form
 					id={'search-form'}

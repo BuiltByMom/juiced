@@ -3,7 +3,6 @@ import {Toaster} from 'react-hot-toast';
 import {Roboto_Mono} from 'next/font/google';
 import localFont from 'next/font/local';
 import Head from 'next/head';
-import {PoolContextApp} from 'contexts/usePools';
 import {WalletContextApp} from '@builtbymom/web3/contexts/useWallet';
 import {WithMom} from '@builtbymom/web3/contexts/WithMom';
 import {localhost} from '@builtbymom/web3/utils/wagmi';
@@ -70,15 +69,13 @@ function MyApp({Component, ...props}: AppProps): ReactElement {
 					'https://raw.githubusercontent.com/SmolDapp/tokenLists/main/lists/1/coingecko.json'
 				]}>
 				<WalletContextApp>
-					<PoolContextApp>
-						<Fragment>
-							<Header />
-							<main
-								className={`relative mx-auto mb-0 flex min-h-screen w-full flex-col ${roboto.variable} ${monument.variable}`}>
-								<Component {...props} />
-							</main>
-						</Fragment>
-					</PoolContextApp>
+					<Fragment>
+						<Header />
+						<main
+							className={`relative mx-auto mb-0 flex min-h-screen w-full flex-col ${roboto.variable} ${monument.variable}`}>
+							<Component {...props} />
+						</main>
+					</Fragment>
 				</WalletContextApp>
 			</WithMom>
 			<Toaster
@@ -86,14 +83,14 @@ function MyApp({Component, ...props}: AppProps): ReactElement {
 					duration: 5000,
 					className: 'toast',
 					success: {
-						icon: <IconCheck className={'size-5 min-h-5 min-w-5 -mr-1 pt-1.5'} />,
+						icon: <IconCheck className={'-mr-1 size-5 min-h-5 min-w-5 pt-1.5'} />,
 						iconTheme: {
 							primary: 'black',
 							secondary: '#F1EBD9'
 						}
 					},
 					error: {
-						icon: <IconCircleCross className={'size-5 min-h-5 min-w-5 -mr-1 pt-1.5'} />,
+						icon: <IconCircleCross className={'-mr-1 size-5 min-h-5 min-w-5 pt-1.5'} />,
 						iconTheme: {
 							primary: 'black',
 							secondary: '#F1EBD9'
