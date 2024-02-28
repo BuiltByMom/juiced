@@ -39,4 +39,25 @@ export type TRewardData = {
 	};
 };
 
-export type TPool = TPoolListItem & TPoolData & {rewardsData: TRewardData[]};
+export type TPool = TPoolListItem &
+	TPoolData & {
+		rewardsData: TRewardData[];
+		totalIncentivesValue: number;
+		totalPoolSupply: number;
+		apr: number;
+		isFetched: boolean;
+	};
+
+export type TPoolUIProps = {
+	totalIncentivesValue: number;
+	incentiveListString: string;
+	totalPoolSupply: number;
+	depositedInToken: TNormalizedBN;
+	totalClaimableForUser: number;
+	poolData: TPoolData;
+	rewardsData: TRewardData[];
+	refreshPoolData: VoidFunction;
+	refreshRewardsData: VoidFunction;
+	pool: TPoolListItem;
+	apr: number;
+};

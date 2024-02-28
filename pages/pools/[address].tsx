@@ -65,7 +65,7 @@ function PoolByAddress(props: {pageProps: {address: string}}): ReactElement {
 				key={selectedPool.stakingAddress}
 				prices={prices}
 				pool={selectedPool}
-				listView={false}
+				isListView={false}
 			/>
 		</div>
 	);

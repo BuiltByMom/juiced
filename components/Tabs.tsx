@@ -24,10 +24,10 @@ export function Tabs(props: {
 					className={cl(
 						'flex space-x-2 items-center justify-center',
 						'w-full rounded-tl-none rounded-bl-none rounded-tr-none border-b-2 border-r-2 rounded-lg py-2',
-						selectedTab === 0 ? 'bg-orange border-transparent' : 'bg-beige border-neutral-900',
+						selectedTab === 0 ? 'bg-orange border-transparent font-bold' : 'bg-beige border-neutral-900',
 						selectedTab === 1 ? '' : 'rounded-br-none'
 					)}>
-					<b className={'text-base md:text-lg'}>{'Deposit'}</b>
+					<span className={'text-base md:text-lg'}>{'Deposit'}</span>
 				</button>
 				<button
 					onClick={() => set_selectedTab(1)}
@@ -35,9 +35,9 @@ export function Tabs(props: {
 						'flex space-x-2 items-center justify-center',
 						'w-full rounded-tl-none rounded-tr-none border-b-2 rounded-lg py-2',
 						selectedTab === 0 ? 'border-l-2 rounded-br-none' : 'border-r-2 rounded-bl-none',
-						selectedTab === 1 ? 'bg-orange border-transparent' : 'bg-beige border-neutral-900'
+						selectedTab === 1 ? 'bg-orange border-transparent font-bold' : 'bg-beige border-neutral-900'
 					)}>
-					<b className={'text-base md:text-lg'}>{'Claim'}</b>
+					<span className={'text-base md:text-lg'}>{'Claim'}</span>
 				</button>
 				<button
 					onClick={() => set_selectedTab(2)}
@@ -45,13 +45,13 @@ export function Tabs(props: {
 						'flex space-x-2 items-center justify-center',
 						'w-full rounded-br-none rounded-tl-none rounded-tr-none border-b-2 border-l-2 py-2 rounded-lg',
 						selectedTab === 1 ? '' : 'rounded-bl-none',
-						selectedTab === 2 ? 'bg-orange border-transparent' : 'bg-beige border-neutral-900'
+						selectedTab === 2 ? 'bg-orange border-transparent font-bold' : 'bg-beige border-neutral-900'
 					)}>
-					<b className={'text-bas900 md:text-lg'}>{'Withdraw'}</b>
+					<span className={'text-base md:text-lg'}>{'Withdraw'}</span>
 				</button>
 			</div>
 
-			<div className={'min-h-[108px] p-6'}>
+			<div className={'min-h-[140px] p-6'}>
 				{selectedTab === 0 ? <DepositTab {...props} /> : null}
 				{selectedTab === 1 ? <ClaimTab {...props} /> : null}
 				{selectedTab === 2 ? <WithdrawTab {...props} /> : null}

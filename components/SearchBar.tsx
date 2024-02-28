@@ -5,7 +5,7 @@ import {cl} from '@builtbymom/web3/utils';
 
 import type {ChangeEvent, Dispatch, FormEvent, ReactElement, SetStateAction} from 'react';
 
-type TPossibleFilters = 'incentive' | 'tvl' | 'deposited' | 'claimable' | undefined;
+type TPossibleFilters = 'incentive' | 'tvl' | 'deposited' | 'claimable' | 'apr' | undefined;
 export type TQuery = {
 	filter?: TPossibleFilters;
 	search?: string;
@@ -161,15 +161,31 @@ function SearchBar({
 	return (
 		<aside className={'mx-auto w-full max-w-6xl'}>
 			<div className={'box flex flex-col-reverse items-center justify-between gap-2 p-6 md:flex-row'}>
-				<div className={'flex w-full items-center gap-2 text-left'}>
+				<div className={'flex w-full items-center gap-6 text-left'}>
 					<b className={'text-sm md:text-base'}>{'Sort by:'}</b>
+					<button
+						id={'trigger-filterDeposited'}
+						onClick={() => triggerFilter('deposited')}
+						className={`hover-fix text-sm md:text-base ${
+							!queryArguments.filter || queryArguments.filter === 'deposited' ? 'font-bold underline' : ''
+						}`}>
+						{'Deposited'}
+					</button>
+					<button
+						id={'trigger-filterAPR'}
+						onClick={() => triggerFilter('apr')}
+						className={`hover-fix text-sm md:text-base ${
+							queryArguments.filter === 'apr' ? 'font-bold underline' : ''
+						}`}>
+						{'APR'}
+					</button>
 					<button
 						id={'trigger-filterIncentive'}
 						onClick={() => triggerFilter('incentive')}
 						className={`hover-fix text-sm md:text-base ${
 							queryArguments.filter === 'incentive' ? 'font-bold underline' : ''
 						}`}>
-						{'Incentive'}
+						{'Incentives'}
 					</button>
 					<button
 						id={'trigger-filterTVL'}
@@ -179,17 +195,6 @@ function SearchBar({
 						}`}>
 						{'TVL'}
 					</button>
-
-					<button
-						id={'trigger-filterDeposited'}
-						onClick={() => triggerFilter('deposited')}
-						className={'pointer-events-none hidden'}
-					/>
-					<button
-						id={'trigger-filterClaimable'}
-						onClick={() => triggerFilter('claimable')}
-						className={'pointer-events-none hidden'}
-					/>
 				</div>
 				<form
 					id={'search-form'}
