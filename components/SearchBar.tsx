@@ -161,7 +161,7 @@ function SearchBar({
 	return (
 		<aside className={'mx-auto w-full max-w-6xl'}>
 			<div className={'box flex flex-col-reverse items-center justify-between gap-2 p-6 md:flex-row'}>
-				<div className={'flex w-full items-center gap-2 text-left'}>
+				<div className={'flex w-full items-center gap-6 text-left'}>
 					<b className={'text-sm md:text-base'}>{'Sort by:'}</b>
 					<button
 						id={'trigger-filterDeposited'}
