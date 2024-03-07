@@ -186,27 +186,23 @@ export function Pool(props: {
 			const rewardsPerWeek = rewardRate.normalized * Number(rewardData[1]);
 			const valuePerWeek = rewardsPerWeek * toNormalizedBN(prices[rewardTokenAddress] || 0, 6).normalized;
 
-			/**************************************************************************
-			 ** Add rewardData only if it's not finished
-			 *************************************************************************/
-			if (periodFinish >= Date.now()) {
-				rewardsDataChunks.push({
-					rewardTokenAddress: rewardTokenAddress,
-					rewardTokenSymbol: rewardTokenSymbol,
-					rewardTokenDecimals: rewardTokenDecimals,
-					rewardEarned: rewardEarned,
-					rewardsPerWeek: rewardsPerWeek,
-					valuePerWeek: valuePerWeek,
-					rewardData: {
-						rewardsDistributor,
-						rewardsDuration,
-						periodFinish,
-						rewardRate,
-						lastUpdateTime,
-						rewardPerTokenStored
-					}
-				});
-			}
+			rewardsDataChunks.push({
+				rewardTokenAddress: rewardTokenAddress,
+				rewardTokenSymbol: rewardTokenSymbol,
+				rewardTokenDecimals: rewardTokenDecimals,
+				rewardEarned: rewardEarned,
+				rewardsPerWeek: rewardsPerWeek,
+				valuePerWeek: valuePerWeek,
+				rewardData: {
+					rewardsDistributor,
+					rewardsDuration,
+					periodFinish,
+					rewardRate,
+					lastUpdateTime,
+					rewardPerTokenStored
+				},
+				isExpired: periodFinish < Date.now()
+			});
 		}
 
 		set_rewardsData(rewardsDataChunks);
@@ -333,9 +329,14 @@ export function Pool(props: {
 	const isSeparatePage = !registerNewPool;
 
 	/**************************************************************************
+	 ** Check if pool has any actual rewards
+	 *************************************************************************/
+	const isActualRewards = rewardsData.some(data => !data.isExpired);
+
+	/**************************************************************************
 	 ** UI
 	 *************************************************************************/
-	if (!rewardsData.length && !totalClaimableForUser && !depositedInToken.raw && !isSeparatePage) {
+	if (!isActualRewards && !totalClaimableForUser && !depositedInToken.raw && !isSeparatePage) {
 		return null;
 	}
 

@@ -29,6 +29,7 @@ export type TRewardData = {
 	rewardsPerWeek: number;
 	valuePerWeek: number;
 	rewardEarned: TNormalizedBN;
+	isExpired: boolean;
 	rewardData: {
 		rewardsDistributor: TAddress;
 		rewardsDuration: number;
