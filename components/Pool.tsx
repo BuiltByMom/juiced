@@ -41,6 +41,7 @@ export function Pool(props: {
 		tokenBalanceOf: zeroNormalizedBN,
 		stakingRewardTokens: []
 	});
+
 	const [rewardsData, set_rewardsData] = useState<TRewardData[]>([]);
 	const [nonce, set_nonce] = useState<number>(0);
 	const [isPoolDataLoading, set_isPoolDataLoading] = useState(true);
@@ -327,9 +328,14 @@ export function Pool(props: {
 	);
 
 	/**************************************************************************
+	 ** registerNewPool prop provided only from list/grid view
+	 *************************************************************************/
+	const isSeparatePage = !registerNewPool;
+
+	/**************************************************************************
 	 ** UI
 	 *************************************************************************/
-	if (!rewardsData.length) {
+	if (!rewardsData.length && !totalClaimableForUser && !depositedInToken.raw && !isSeparatePage) {
 		return null;
 	}
 
