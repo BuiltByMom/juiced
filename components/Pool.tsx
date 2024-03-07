@@ -174,30 +174,35 @@ export function Pool(props: {
 			const rewardEarned = toNormalizedBN(decodeAsBigInt(rewardTokensData[i + 2]), rewardTokenDecimals);
 			const rewardData = rewardTokensData[i + 3].result as [string, bigint, bigint, bigint, bigint, bigint];
 			const rewardsDistributor = toAddress(rewardData[0]);
-			const rewardsDuration = toBigInt(rewardData[1]);
-			const periodFinish = toBigInt(rewardData[2]);
+			const rewardsDuration = Number(rewardData[1]) * 1000;
+			const periodFinish = Number(rewardData[2]) * 1000;
 			const rewardRate = toNormalizedBN(toBigInt(rewardData[3]), rewardTokenDecimals);
-			const lastUpdateTime = toBigInt(rewardData[4]);
+			const lastUpdateTime = Number(rewardData[4]) * 1000;
 			const rewardPerTokenStored = toNormalizedBN(toBigInt(rewardData[5]), rewardTokenDecimals);
 			const rewardsPerWeek = rewardRate.normalized * Number(rewardsDuration);
 			const valuePerWeek = rewardsPerWeek * toNormalizedBN(prices[rewardTokenAddress] || 0, 6).normalized;
 
-			rewardsDataChunks.push({
-				rewardTokenAddress: rewardTokenAddress,
-				rewardTokenSymbol: rewardTokenSymbol,
-				rewardTokenDecimals: rewardTokenDecimals,
-				rewardEarned: rewardEarned,
-				rewardsPerWeek: rewardsPerWeek,
-				valuePerWeek: valuePerWeek,
-				rewardData: {
-					rewardsDistributor,
-					rewardsDuration,
-					periodFinish,
-					rewardRate,
-					lastUpdateTime,
-					rewardPerTokenStored
-				}
-			});
+			/**************************************************************************
+			 ** Add rewardData only if it's not finished
+			 *************************************************************************/
+			if (periodFinish >= Date.now()) {
+				rewardsDataChunks.push({
+					rewardTokenAddress: rewardTokenAddress,
+					rewardTokenSymbol: rewardTokenSymbol,
+					rewardTokenDecimals: rewardTokenDecimals,
+					rewardEarned: rewardEarned,
+					rewardsPerWeek: rewardsPerWeek,
+					valuePerWeek: valuePerWeek,
+					rewardData: {
+						rewardsDistributor,
+						rewardsDuration,
+						periodFinish,
+						rewardRate,
+						lastUpdateTime,
+						rewardPerTokenStored
+					}
+				});
+			}
 		}
 
 		set_rewardsData(rewardsDataChunks);

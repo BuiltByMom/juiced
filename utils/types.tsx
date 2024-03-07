@@ -31,10 +31,10 @@ export type TRewardData = {
 	rewardEarned: TNormalizedBN;
 	rewardData: {
 		rewardsDistributor: TAddress;
-		rewardsDuration: bigint;
-		periodFinish: bigint;
+		rewardsDuration: number;
+		periodFinish: number;
 		rewardRate: TNormalizedBN;
-		lastUpdateTime: bigint;
+		lastUpdateTime: number;
 		rewardPerTokenStored: TNormalizedBN;
 	};
 };
