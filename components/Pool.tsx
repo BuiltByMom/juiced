@@ -183,7 +183,7 @@ export function Pool(props: {
 			const rewardRate = toNormalizedBN(toBigInt(rewardData[3]), rewardTokenDecimals);
 			const lastUpdateTime = Number(rewardData[4]) * 1000;
 			const rewardPerTokenStored = toNormalizedBN(toBigInt(rewardData[5]), rewardTokenDecimals);
-			const rewardsPerWeek = rewardRate.normalized * Number(rewardsDuration);
+			const rewardsPerWeek = rewardRate.normalized * Number(rewardData[1]);
 			const valuePerWeek = rewardsPerWeek * toNormalizedBN(prices[rewardTokenAddress] || 0, 6).normalized;
 
 			/**************************************************************************
