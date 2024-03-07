@@ -54,15 +54,7 @@ export default function Pools(): ReactElement {
 				const poolAData = poolsData[a.stakingAddress];
 				const poolBData = poolsData[b.stakingAddress];
 
-				const sumAIncentives = (poolAData.rewardsData || []).reduce(
-					(acc, reward) => acc + reward.valuePerWeek,
-					0
-				);
-				const sumBIncentives = (poolBData.rewardsData || []).reduce(
-					(acc, reward) => acc + reward.valuePerWeek,
-					0
-				);
-				return sumBIncentives - sumAIncentives;
+				return poolBData.totalIncentivesValue - poolAData.totalIncentivesValue;
 			});
 		}
 		if (queryArguments.filter === 'claimable') {

@@ -207,8 +207,11 @@ export function Pool(props: {
 
 		set_rewardsData(rewardsDataChunks);
 
+		const actualRewards = rewardsDataChunks.filter(data => !data.isExpired);
+		const isActualRewards = actualRewards.length > 0;
+
 		let totalIncentivesValue = 0;
-		for (const reward of rewardsDataChunks) {
+		for (const reward of actualRewards) {
 			const tokenPrice = prices?.[reward.rewardTokenAddress] || 0;
 			totalIncentivesValue += reward.rewardsPerWeek * toNormalizedBN(tokenPrice, 6).normalized;
 		}
@@ -216,7 +219,10 @@ export function Pool(props: {
 		const tokenPrice = prices?.[pool.tokenAddress] || 0;
 		const totalPoolSupply = poolData.stakingTotalSupply.normalized * toNormalizedBN(tokenPrice, 6).normalized;
 
-		const apr = totalIncentivesValue && totalPoolSupply ? ((totalIncentivesValue / 7) * 365) / totalPoolSupply : 0;
+		const apr =
+			isActualRewards && totalIncentivesValue && totalPoolSupply
+				? ((totalIncentivesValue / 7) * 365) / totalPoolSupply
+				: 0;
 
 		registerNewPool?.({
 			...pool,
@@ -285,17 +291,23 @@ export function Pool(props: {
 	}, [poolData.stakingTotalSupply.normalized, pool.tokenAddress, prices]);
 
 	/**************************************************************************
+	 ** Check if pool has any actual rewards
+	 *************************************************************************/
+	const actualRewards = rewardsData.filter(data => !data.isExpired);
+	const isActualRewards = actualRewards.length > 0;
+
+	/**************************************************************************
 	 ** Compute the total value of the incentives for the pool as a simple
 	 ** number that can be displayed to the user.
 	 *************************************************************************/
 	const totalIncentivesValue = useMemo((): number => {
 		let sum = 0;
-		for (const reward of rewardsData) {
+		for (const reward of actualRewards) {
 			const tokenPrice = prices?.[reward.rewardTokenAddress] || 0;
 			sum += reward.rewardsPerWeek * toNormalizedBN(tokenPrice, 6).normalized;
 		}
 		return sum;
-	}, [prices, rewardsData]);
+	}, [prices, actualRewards]);
 
 	/**************************************************************************
 	 ** Compute the value of the rewards that can be claimed by the user.
@@ -315,23 +327,20 @@ export function Pool(props: {
 
 	/**************************************************************************
 	 ** Compute the APR for the pool.
-	 ** If no totalIncentivesValue and totalPoolSupply, we return 0.
+	 ** If no totalIncentivesValue and totalPoolSupply or it's an expired pool, we return 0.
 	 *************************************************************************/
 	const apr = useMemo(
 		() =>
-			totalIncentivesValue && totalPoolSupply ? (((totalIncentivesValue / 7) * 365) / totalPoolSupply) * 100 : 0,
-		[totalIncentivesValue, totalPoolSupply]
+			isActualRewards && totalIncentivesValue && totalPoolSupply
+				? (((totalIncentivesValue / 7) * 365) / totalPoolSupply) * 100
+				: 0,
+		[totalIncentivesValue, totalPoolSupply, isActualRewards]
 	);
 
 	/**************************************************************************
 	 ** registerNewPool prop provided only from list/grid view
 	 *************************************************************************/
 	const isSeparatePage = !registerNewPool;
-
-	/**************************************************************************
-	 ** Check if pool has any actual rewards
-	 *************************************************************************/
-	const isActualRewards = rewardsData.some(data => !data.isExpired);
 
 	/**************************************************************************
 	 ** UI
