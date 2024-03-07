@@ -1,7 +1,8 @@
 import React, {useMemo, useState} from 'react';
 import toast from 'react-hot-toast';
 import {PendingIncentives} from 'components/PendingIncentives';
-import {erc20ABI, useContractRead} from 'wagmi';
+import {erc20Abi} from 'viem';
+import {useReadContract} from 'wagmi';
 import useWallet from '@builtbymom/web3/contexts/useWallet';
 import {useWeb3} from '@builtbymom/web3/contexts/useWeb3';
 import {
@@ -86,17 +87,19 @@ export default function Home(): ReactElement {
 		}
 	};
 
-	const {data: hasAllowance, refetch: onRefreshAllowance} = useContractRead({
-		abi: erc20ABI,
+	const {data: hasAllowance, refetch: onRefreshAllowance} = useReadContract({
+		abi: erc20Abi,
 		chainId: token?.chainID,
 		address: token?.address,
 		functionName: 'allowance',
 		args: [toAddress(address), toAddress(process.env.INCENTIVE_CONTRACT)],
-		select(data) {
-			if (isZeroAddress(address) || toBigInt(data) === 0n) {
-				return false;
+		query: {
+			select(data) {
+				if (isZeroAddress(address) || toBigInt(data) === 0n) {
+					return false;
+				}
+				return toBigInt(data) >= toBigInt(amount?.raw);
 			}
-			return toBigInt(data) >= toBigInt(amount?.raw);
 		}
 	});
 
@@ -128,8 +131,8 @@ export default function Home(): ReactElement {
 				type={'button'}
 				onClick={onApprove}
 				disabled={
-					hasIncentiveSet ||
 					!provider ||
+					Boolean(hasIncentiveSet) ||
 					toBigInt(amount?.raw) === 0n ||
 					toBigInt(amount?.raw) > toBigInt(token?.balance?.raw || 0n)
 				}
@@ -158,8 +161,8 @@ export default function Home(): ReactElement {
 			<button
 				type={'submit'}
 				disabled={
-					hasIncentiveSet ||
 					!provider ||
+					Boolean(hasIncentiveSet) ||
 					toBigInt(amount?.raw) === 0n ||
 					toBigInt(amount?.raw) > toBigInt(token?.balance?.raw || 0n)
 				}
@@ -183,14 +186,16 @@ export default function Home(): ReactElement {
 		);
 	}
 
-	const {data: hasIncentiveSet} = useContractRead({
+	const {data: hasIncentiveSet} = useReadContract({
 		abi: INCENTIVE_ABI,
 		chainId: token?.chainID,
 		functionName: 'incentives',
 		address: toAddress(process.env.INCENTIVE_CONTRACT),
 		args: [toAddress(selectedVaultAddress), toAddress(selectedTokenAddress)],
-		select(data) {
-			return toBigInt(data) > 0n;
+		query: {
+			select(data) {
+				return toBigInt(data) > 0n;
+			}
 		}
 	});
 

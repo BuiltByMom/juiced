@@ -1,7 +1,8 @@
-import {assert, assertAddress, MAX_UINT_256, toBigInt} from '@builtbymom/web3/utils';
-import {handleTx, toWagmiProvider} from '@builtbymom/web3/utils/wagmi';
+import {erc20Abi} from 'viem';
+import {assert, assertAddress, MAX_UINT_256, toAddress, toBigInt} from '@builtbymom/web3/utils';
+import {handleTx, retrieveConfig, toWagmiProvider} from '@builtbymom/web3/utils/wagmi';
 import {INCENTIVE_ABI} from '@utils/abi/incentiveMatcher.abi';
-import {erc20ABI, readContract} from '@wagmi/core';
+import {readContract} from '@wagmi/core';
 
 import {YVAULT_STAKING_ABI} from './abi/yVaultStaking.abi';
 import {YVAULT_V3_ABI} from './abi/yVaultV3.abi';
@@ -40,9 +41,9 @@ type TIsApprovedERC20 = {
 };
 export async function isApprovedERC20(props: TIsApprovedERC20): Promise<boolean> {
 	const wagmiProvider = await toWagmiProvider(props.connector);
-	const result = await readContract({
+	const result = await readContract(retrieveConfig(), {
 		...wagmiProvider,
-		abi: erc20ABI,
+		abi: erc20Abi,
 		chainId: props.chainID,
 		address: props.contractAddress,
 		functionName: 'allowance',
@@ -68,7 +69,7 @@ export async function approveERC20(props: TApproveERC20): Promise<TTxResponse> {
 	props.onTrySomethingElse = async (): Promise<TTxResponse> => {
 		assertAddress(props.spenderAddress, 'spenderAddress');
 		return await handleTx(props, {
-			address: props.contractAddress,
+			address: toAddress(props.contractAddress),
 			chainId: props.chainID,
 			abi: ALTERNATE_ERC20_APPROVE_ABI,
 			functionName: 'approve',
@@ -80,7 +81,7 @@ export async function approveERC20(props: TApproveERC20): Promise<TTxResponse> {
 	return await handleTx(props, {
 		address: props.contractAddress,
 		chainId: props.chainID,
-		abi: erc20ABI,
+		abi: erc20Abi,
 		functionName: 'approve',
 		confirmation: 1,
 		args: [props.spenderAddress, props.amount]

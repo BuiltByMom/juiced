@@ -1,7 +1,7 @@
 import {type ReactElement, useMemo, useState} from 'react';
 import {GridViewPool} from 'components/GridViewPool';
 import {ListViewPool} from 'components/ListViewPool';
-import {erc20ABI, readContracts} from 'wagmi';
+import {erc20Abi} from 'viem';
 import {useWeb3} from '@builtbymom/web3/contexts/useWeb3';
 import {useAsyncTrigger} from '@builtbymom/web3/hooks/useAsyncTrigger';
 import {
@@ -16,9 +16,11 @@ import {
 	toNormalizedBN,
 	zeroNormalizedBN
 } from '@builtbymom/web3/utils';
+import {retrieveConfig} from '@builtbymom/web3/utils/wagmi';
 import {useIntervalEffect} from '@react-hookz/web';
 import {YVAULT_STAKING_ABI} from '@utils/abi/yVaultStaking.abi';
 import {YVAULT_V3_ABI} from '@utils/abi/yVaultV3.abi';
+import {readContracts} from '@wagmi/core';
 
 import type {TNormalizedBN, TPrices} from '@builtbymom/web3/types';
 import type {TPool, TPoolData, TPoolListItem, TRewardData} from '@utils/types';
@@ -56,14 +58,15 @@ export function Pool(props: {
 		nonce;
 
 		const [_stakingTotalSupply, _stakingBalanceOf, _tokenBalanceOf, _vaultPPS, ..._stakingRewardTokens] =
-			await readContracts({
+			await readContracts(retrieveConfig(), {
 				allowFailure: true,
 				contracts: [
 					{
 						abi: YVAULT_STAKING_ABI,
 						chainId: pool.chainID,
 						address: pool.stakingAddress,
-						functionName: 'totalSupply'
+						functionName: 'totalSupply',
+						args: []
 					},
 					{
 						abi: YVAULT_STAKING_ABI,
@@ -73,7 +76,7 @@ export function Pool(props: {
 						args: [toAddress(address)]
 					},
 					{
-						abi: erc20ABI,
+						abi: erc20Abi,
 						chainId: pool.chainID,
 						address: pool.tokenAddress,
 						functionName: 'balanceOf',
@@ -85,13 +88,13 @@ export function Pool(props: {
 						address: pool.vaultAddress,
 						functionName: 'pricePerShare'
 					},
-					...[0n, 1n, 2n].map(i => ({
+					...([0n, 1n, 2n].map(i => ({
 						abi: YVAULT_STAKING_ABI,
 						chainId: pool.chainID,
 						address: pool.stakingAddress,
 						functionName: 'rewardTokens',
 						args: [i]
-					}))
+					})) as unknown as [])
 				]
 			});
 		const stakingTotalSupply = toNormalizedBN(decodeAsBigInt(_stakingTotalSupply), pool.decimals);
@@ -130,19 +133,19 @@ export function Pool(props: {
 			set_rewardsData([]);
 		}
 
-		const rewardTokensData = await readContracts({
+		const _rewardData = await readContracts(retrieveConfig(), {
 			contracts: [
 				...poolData.stakingRewardTokens
 					.map(rewardToken => [
 						...[
 							{
-								abi: erc20ABI,
+								abi: erc20Abi,
 								chainId: pool.chainID,
 								address: rewardToken,
 								functionName: 'symbol'
 							},
 							{
-								abi: erc20ABI,
+								abi: erc20Abi,
 								chainId: pool.chainID,
 								address: rewardToken,
 								functionName: 'decimals'
@@ -168,12 +171,12 @@ export function Pool(props: {
 		});
 
 		const rewardsDataChunks: TRewardData[] = [];
-		for (let i = 0; i < rewardTokensData.length; i += 4) {
+		for (let i = 0; i < _rewardData.length; i += 4) {
 			const rewardTokenAddress = poolData.stakingRewardTokens[i / 4];
-			const rewardTokenSymbol = decodeAsString(rewardTokensData[i]);
-			const rewardTokenDecimals = decodeAsNumber(rewardTokensData[i + 1]);
-			const rewardEarned = toNormalizedBN(decodeAsBigInt(rewardTokensData[i + 2]), rewardTokenDecimals);
-			const rewardData = rewardTokensData[i + 3].result as [string, bigint, bigint, bigint, bigint, bigint];
+			const rewardTokenSymbol = decodeAsString(_rewardData[i]);
+			const rewardTokenDecimals = decodeAsNumber(_rewardData[i + 1]);
+			const rewardEarned = toNormalizedBN(decodeAsBigInt(_rewardData[i + 2]), rewardTokenDecimals);
+			const rewardData = _rewardData[i + 3].result as unknown as [string, bigint, bigint, bigint, bigint, bigint];
 			const rewardsDistributor = toAddress(rewardData[0]);
 			const rewardsDuration = Number(rewardData[1]) * 1000;
 			const periodFinish = Number(rewardData[2]) * 1000;
@@ -332,7 +335,6 @@ export function Pool(props: {
 	/**************************************************************************
 	 ** UI
 	 *************************************************************************/
-
 	if (!rewardsData.length && !totalClaimableForUser && !depositedInToken.raw && !isSeparatePage) {
 		return null;
 	}
