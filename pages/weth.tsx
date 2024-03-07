@@ -1,5 +1,5 @@
 import {type ReactElement, useCallback, useState} from 'react';
-import {useBalance, useContractRead} from 'wagmi';
+import {useBalance, useReadContract} from 'wagmi';
 import {useWeb3} from '@builtbymom/web3/contexts/useWeb3';
 import {
 	assert,
@@ -198,22 +198,26 @@ export default function DepositTab(): ReactElement {
 	const [amount, set_amount] = useState<TNormalizedBN | undefined>(undefined);
 	const [depositStatus, set_depositStatus] = useState(defaultTxStatus);
 
-	const {data: balanceOfWETH, refetch: refreshWETH} = useContractRead({
+	const {data: balanceOfWETH, refetch: refreshWETH} = useReadContract({
 		abi: abi,
 		chainId: chainID,
 		address: WETH,
 		functionName: 'balanceOf',
 		args: [toAddress(address)],
-		enabled: isZeroAddress(address),
-		select(data) {
-			return toNormalizedBN(toBigInt(data), 18);
+		query: {
+			enabled: !isZeroAddress(address),
+			select(data) {
+				return toNormalizedBN(toBigInt(data), 18);
+			}
 		}
 	});
 
 	const {data: balanceOfEth, refetch: refreshETH} = useBalance({
 		chainId: chainID,
 		address: address,
-		enabled: isZeroAddress(address)
+		query: {
+			enabled: !isZeroAddress(address)
+		}
 	});
 
 	const onWrapEth = useCallback(async (): Promise<void> => {

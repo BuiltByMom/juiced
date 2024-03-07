@@ -1,6 +1,7 @@
 import {type ReactElement, useCallback, useState} from 'react';
 import {toast} from 'react-hot-toast';
-import {erc20ABI, useContractRead} from 'wagmi';
+import {erc20Abi} from 'viem';
+import {useReadContract} from 'wagmi';
 import {useWeb3} from '@builtbymom/web3/contexts/useWeb3';
 import {
 	assert,
@@ -31,17 +32,19 @@ export function DepositTab(props: {
 	const [approveStatus, set_approveStatus] = useState(defaultTxStatus);
 	const [depositStatus, set_depositStatus] = useState(defaultTxStatus);
 
-	const {data: hasAllowance, refetch: onRefreshAllowance} = useContractRead({
-		abi: erc20ABI,
+	const {data: hasAllowance, refetch: onRefreshAllowance} = useReadContract({
+		abi: erc20Abi,
 		chainId: props.pool.chainID,
 		address: props.pool.tokenAddress,
 		functionName: 'allowance',
 		args: [toAddress(address), toAddress(process.env.ZAP_ADDRESS)],
-		select(data) {
-			if (isZeroAddress(address) || toBigInt(data) === 0n) {
-				return false;
+		query: {
+			select(data) {
+				if (isZeroAddress(address) || toBigInt(data) === 0n) {
+					return false;
+				}
+				return toBigInt(data) >= toBigInt(amount?.raw);
 			}
-			return toBigInt(data) >= toBigInt(amount?.raw);
 		}
 	});
 

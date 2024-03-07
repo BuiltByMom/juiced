@@ -3,12 +3,12 @@ import {Toaster} from 'react-hot-toast';
 import {Roboto_Mono} from 'next/font/google';
 import localFont from 'next/font/local';
 import Head from 'next/head';
+import {mainnet} from 'viem/chains';
 import {WalletContextApp} from '@builtbymom/web3/contexts/useWallet';
 import {WithMom} from '@builtbymom/web3/contexts/WithMom';
 import {localhost} from '@builtbymom/web3/utils/wagmi';
 import {IconCheck} from '@icons/IconCheck';
 import {IconCircleCross} from '@icons/IconCircleCross';
-import {mainnet} from '@wagmi/chains';
 import {Header} from '@common/Header';
 import Meta from '@common/Meta';
 

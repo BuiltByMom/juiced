@@ -1,15 +1,15 @@
 import React, {useMemo, useState} from 'react';
-import {parseAbiItem} from 'viem';
-import {erc20ABI, readContracts} from 'wagmi';
+import {erc20Abi, parseAbiItem} from 'viem';
 import {useWeb3} from '@builtbymom/web3/contexts/useWeb3';
 import {useTokenList} from '@builtbymom/web3/contexts/WithTokenList';
 import {useAsyncTrigger} from '@builtbymom/web3/hooks/useAsyncTrigger';
 import {formatAmount, isZeroAddress, toAddress, toBigInt, toNormalizedBN, truncateHex} from '@builtbymom/web3/utils';
-import {getClient} from '@builtbymom/web3/utils/wagmi';
+import {getClient, retrieveConfig} from '@builtbymom/web3/utils/wagmi';
 import {IconSpinner} from '@icons/IconSpinner';
 import {INCENTIVE_ABI} from '@utils/abi/incentiveMatcher.abi';
 import {toSafeChainID} from '@utils/helpers';
 import {POOLS_LIST} from '@utils/pools';
+import {readContracts} from '@wagmi/core';
 import {ImageWithFallback} from '@common/ImageWithFallback';
 
 import type {ReactElement} from 'react';
@@ -54,7 +54,9 @@ function PendingIncentives(): ReactElement {
 				fromBlock: i,
 				toBlock: i + rangeLimit
 			});
-			for (const log of logs) {
+
+			type TArgs = {args: {pool: TAddress; reward: TAddress}; blockNumber: bigint}[];
+			for (const log of logs as unknown as TArgs) {
 				if (log.args.pool) {
 					if (!incentives[log.args.pool]) {
 						incentives[log.args.pool] = [];
@@ -78,7 +80,7 @@ function PendingIncentives(): ReactElement {
 		}
 
 		//Grab the current status
-		const data = await readContracts({
+		const data = await readContracts(retrieveConfig(), {
 			contracts: [
 				...incentiveArr
 					.map(aggre => {
@@ -100,20 +102,20 @@ function PendingIncentives(): ReactElement {
 		for (let index = 0; index < incentiveArr.length; index++) {
 			const [pool, reward] = incentiveArr[index].split('_');
 			if (data[index].status === 'success') {
-				const amount = toBigInt((data[index].result as bigint) || 0n);
+				const amount = toBigInt((data[index].result as unknown as bigint) || 0n);
 				if (amount > 0n) {
 					const incentiveToken = getToken({address: toAddress(reward), chainID: 1});
 					if (!incentiveToken) {
-						const [tokenSymbol, tokenDecimals] = await readContracts({
+						const [tokenSymbol, tokenDecimals] = await readContracts(retrieveConfig(), {
 							contracts: [
 								{
-									abi: erc20ABI,
+									abi: erc20Abi,
 									chainId: chainID,
 									functionName: 'symbol',
 									address: toAddress(reward)
 								},
 								{
-									abi: erc20ABI,
+									abi: erc20Abi,
 									chainId: chainID,
 									functionName: 'decimals',
 									address: toAddress(reward)
