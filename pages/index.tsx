@@ -21,10 +21,7 @@ function Home(): ReactElement {
 						</h1>
 					</div>
 					<div className={'h-[397px] border-y-4 border-neutral-800'}>
-						<LottieAnimation
-							animationData={heroLottie}
-							height={397}
-						/>
+						<LottieAnimation animationData={heroLottie} />
 					</div>
 					<div className={'flex flex-col gap-4 px-4 py-6 md:px-8'}>
 						<h2 className={'font-monument text-lg font-bold md:text-2xl'}>
