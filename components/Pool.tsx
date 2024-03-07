@@ -39,6 +39,7 @@ export function Pool(props: {
 		tokenBalanceOf: zeroNormalizedBN,
 		stakingRewardTokens: []
 	});
+
 	const [rewardsData, set_rewardsData] = useState<TRewardData[]>([]);
 	const [nonce, set_nonce] = useState<number>(0);
 	const [isPoolDataLoading, set_isPoolDataLoading] = useState(true);
@@ -327,7 +328,7 @@ export function Pool(props: {
 	 ** UI
 	 *************************************************************************/
 
-	if (!rewardsData.length) {
+	if (!totalIncentivesValue && !totalClaimableForUser && !depositedInToken.raw) {
 		return null;
 	}
 
