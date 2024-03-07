@@ -125,7 +125,7 @@ export function Pool(props: {
 	const refreshRewardsData = useAsyncTrigger(async () => {
 		nonce;
 
-		if (isPoolDataLoading) {
+		if (isPoolDataLoading || !Object.keys(prices || {}).length) {
 			return;
 		}
 
