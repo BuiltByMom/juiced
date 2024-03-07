@@ -325,10 +325,15 @@ export function Pool(props: {
 	);
 
 	/**************************************************************************
+	 ** registerNewPool prop provided only from list/grid view
+	 *************************************************************************/
+	const isSeparatePage = !registerNewPool;
+
+	/**************************************************************************
 	 ** UI
 	 *************************************************************************/
 
-	if (!totalIncentivesValue && !totalClaimableForUser && !depositedInToken.raw) {
+	if (!rewardsData.length && !totalClaimableForUser && !depositedInToken.raw && !isSeparatePage) {
 		return null;
 	}
 
