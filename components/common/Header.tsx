@@ -15,7 +15,7 @@ function Header(): ReactElement {
 	const {openAccountModal} = useAccountModal();
 
 	const tabs = [
-		{href: '/', label: 'Home'},
+		{href: '/', label: 'About'},
 		{href: '/pools', label: 'Pools'},
 		{href: '/incentivize', label: 'Incentivize'},
 		{href: 'https://juiced.yearn.fi', label: 'Vaults', target: '_blank'},
@@ -57,7 +57,7 @@ function Header(): ReactElement {
 			<div className={'z-10 my-4 flex w-full justify-between px-2 md:hidden'}>
 				<Drawer direction={'left'}>
 					<DrawerTrigger>
-						<IconMenu className={'h-6 w-6'} />
+						<IconMenu className={'size-6'} />
 					</DrawerTrigger>
 					<DrawerContent className={'bg-orange'}>
 						<DrawerHeader>
