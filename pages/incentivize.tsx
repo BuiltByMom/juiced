@@ -20,7 +20,7 @@ import {defaultTxStatus} from '@builtbymom/web3/utils/wagmi';
 import {IconSpinner} from '@icons/IconSpinner';
 import {INCENTIVE_ABI} from '@utils/abi/incentiveMatcher.abi';
 import {addIncentive, approveERC20} from '@utils/actions';
-import {onInput} from '@utils/helpers';
+import {getNextThursday, onInput} from '@utils/helpers';
 import {POOLS_LIST} from '@utils/pools';
 import {PoolsPopoverSelector} from '@common/SelectPopover.Pools';
 import {TokenPopoverSelector} from '@common/SelectPopover.Tokens';
@@ -298,7 +298,9 @@ export default function Home(): ReactElement {
 								</p>
 							) : (
 								<p className={'text-xs font-bold'}>
-									{'Add rewards to the epoch starting on Friday 23rd. They will last for a week.'}
+									{'Add rewards to the epoch starting on '}
+									{getNextThursday()}
+									{'. They will last for a week.'}
 								</p>
 							)}
 						</form>
