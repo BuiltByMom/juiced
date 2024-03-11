@@ -16,9 +16,9 @@ function Header(): ReactElement {
 
 	const tabs = [
 		{href: '/', label: 'About'},
-		{href: '/pools', label: 'Pools'},
-		{href: '/incentivize', label: 'Incentivize'},
 		{href: 'https://juiced.yearn.fi', label: 'Vaults', target: '_blank'},
+		{href: '/incentivize', label: 'Incentivize'},
+		{href: '/pools', label: 'Pools'},
 		{href: 'https://docs.juiced.app', label: 'Docs', target: '_blank'},
 		{href: 'https://twitter.com/ajnafi', label: 'Twitter', target: '_blank'}
 	];
