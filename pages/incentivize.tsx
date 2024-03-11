@@ -200,8 +200,8 @@ export default function Home(): ReactElement {
 	});
 
 	return (
-		<div className={'mb-10 flex flex-col gap-10'}>
-			<div className={'mx-auto w-full max-w-6xl rounded-lg border-4 border-neutral-900 bg-beige'}>
+		<div className={'mx-auto mb-10 flex max-w-6xl flex-col gap-10'}>
+			<div className={'mx-auto w-full rounded-lg border-4 border-neutral-900 bg-beige'}>
 				<div className={'flex flex-col gap-4 px-4 py-6 md:p-10'}>
 					<h1 className={'font-monument text-xl'}>{'Incentivize'}</h1>
 					<p className={'text-base md:text-lg md:leading-[32px]'}>
