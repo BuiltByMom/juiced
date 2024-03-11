@@ -20,8 +20,11 @@ function Home(): ReactElement {
 							{'JUICE YOUR YIELDS!'}
 						</h1>
 					</div>
-					<div className={'h-[397px] border-y-4 border-neutral-800'}>
-						<LottieAnimation animationData={heroLottie} />
+					<div className={'h-[397px] overflow-hidden border-y-4 border-neutral-800'}>
+						<LottieAnimation
+							animationData={heroLottie}
+							className={'bg-blue'}
+						/>
 					</div>
 					<div className={'flex flex-col gap-4 px-4 py-6 md:px-8'}>
 						<h2 className={'font-monument text-lg font-bold md:text-2xl'}>
@@ -67,7 +70,11 @@ function Home(): ReactElement {
 						</div>
 					</div>
 				</div>
-				<div className={'flex flex-col rounded-lg border-4 border-neutral-900 bg-beige md:flex-row'}>
+
+				<div
+					className={
+						'flex flex-col overflow-hidden rounded-lg border-4 border-neutral-900 bg-beige md:flex-row'
+					}>
 					<div
 						className={'flex size-full flex-col justify-between gap-4 px-4 py-6 md:w-1/2 md:gap-8 md:p-10'}>
 						<div className={'flex flex-col gap-4 md:gap-8'}>
@@ -92,14 +99,23 @@ function Home(): ReactElement {
 							</button>
 						</Link>
 					</div>
-					<div className={'w-full md:w-1/2'}>
-						<LottieAnimation animationData={earnLottie} />
+					<div className={'pointer-events-none w-full md:w-1/2'}>
+						<LottieAnimation
+							animationData={earnLottie}
+							className={'h-[224px] bg-blue md:h-[444px]'}
+						/>
 					</div>
 				</div>
 
-				<div className={'flex flex-col rounded-lg border-4 border-neutral-900 bg-beige md:flex-row'}>
-					<div className={'w-full md:w-1/2'}>
-						<LottieAnimation animationData={tvlLottie} />
+				<div
+					className={
+						'flex flex-col overflow-hidden rounded-lg border-4 border-neutral-900 bg-beige md:flex-row'
+					}>
+					<div className={'pointer-events-none w-full md:w-1/2'}>
+						<LottieAnimation
+							animationData={tvlLottie}
+							className={'h-[224px] bg-[#D898FC] md:h-[444px]'}
+						/>
 					</div>
 					<div
 						className={'flex size-full flex-col justify-between gap-4 px-4 py-6 md:w-1/2 md:gap-8 md:p-10'}>
@@ -123,7 +139,10 @@ function Home(): ReactElement {
 					</div>
 				</div>
 
-				<div className={'flex flex-col rounded-lg border-4 border-neutral-900 bg-beige md:flex-row'}>
+				<div
+					className={
+						'flex flex-col overflow-hidden rounded-lg border-4 border-neutral-900 bg-beige md:flex-row'
+					}>
 					<div
 						className={'flex size-full flex-col justify-between gap-4 px-4 py-6 md:w-1/2 md:gap-8 md:p-10'}>
 						<div className={'flex flex-col gap-4 md:gap-8'}>
@@ -145,8 +164,11 @@ function Home(): ReactElement {
 							</button>
 						</Link>
 					</div>
-					<div className={'w-full md:w-1/2'}>
-						<LottieAnimation animationData={poolsLottie} />
+					<div className={'pointer-events-none w-full md:w-1/2'}>
+						<LottieAnimation
+							animationData={poolsLottie}
+							className={'h-[224px] bg-yellow md:h-[444px]'}
+						/>
 					</div>
 				</div>
 			</main>
