@@ -109,7 +109,7 @@ export async function redeemV3Shares(props: TRedeemV3Shares): Promise<TTxRespons
 		abi: YVAULT_V3_ABI,
 		functionName: 'redeem',
 		confirmation: 1,
-		args: [props.amount, wagmiProvider.address, wagmiProvider.address]
+		args: [props.amount, wagmiProvider.address, wagmiProvider.address, 1n] // 1n is 0.01% max_loss in BPS
 	});
 }
 
