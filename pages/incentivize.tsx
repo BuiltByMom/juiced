@@ -20,7 +20,7 @@ import {defaultTxStatus} from '@builtbymom/web3/utils/wagmi';
 import {IconSpinner} from '@icons/IconSpinner';
 import {INCENTIVE_ABI} from '@utils/abi/incentiveMatcher.abi';
 import {addIncentive, approveERC20} from '@utils/actions';
-import {onInput} from '@utils/helpers';
+import {getNextThursday, onInput} from '@utils/helpers';
 import {POOLS_LIST} from '@utils/pools';
 import {PoolsPopoverSelector} from '@common/SelectPopover.Pools';
 import {TokenPopoverSelector} from '@common/SelectPopover.Tokens';
@@ -200,8 +200,8 @@ export default function Home(): ReactElement {
 	});
 
 	return (
-		<div className={'mb-10 flex flex-col gap-10'}>
-			<div className={'mx-auto w-full max-w-6xl rounded-lg border-4 border-neutral-900 bg-beige'}>
+		<div className={'mx-auto mb-10 flex max-w-6xl flex-col gap-10'}>
+			<div className={'mx-auto w-full rounded-lg border-4 border-neutral-900 bg-beige'}>
 				<div className={'flex flex-col gap-4 px-4 py-6 md:p-10'}>
 					<h1 className={'font-monument text-xl'}>{'Incentivize'}</h1>
 					<p className={'text-base md:text-lg md:leading-[32px]'}>
@@ -298,7 +298,9 @@ export default function Home(): ReactElement {
 								</p>
 							) : (
 								<p className={'text-xs font-bold'}>
-									{'Add rewards to the epoch starting on Friday 23rd. They will last for a week.'}
+									{'Add rewards to the epoch starting on '}
+									{getNextThursday()}
+									{'. They will last for a week.'}
 								</p>
 							)}
 						</form>

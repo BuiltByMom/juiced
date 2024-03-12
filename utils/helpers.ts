@@ -32,3 +32,33 @@ export function convertToYVToken(value: bigint, decimals: number, pps: bigint): 
 export function convertToYVYVToken(value: bigint, decimals: number, pps: bigint, underPps: bigint): TNormalizedBN {
 	return toNormalizedBN((value * toBigInt(10 ** decimals) * toBigInt(10 ** decimals)) / pps / underPps, decimals);
 }
+
+export function getNextThursday(): string {
+	const today = new Date();
+	const dayOfWeek = today.getDay(); // 0 is Sunday, 1 is Monday, ..., 6 is Saturday
+	const daysUntilNextThursday = (11 - dayOfWeek) % 7;
+	today.setDate(today.getDate() + daysUntilNextThursday);
+	const date = today.getDate();
+
+	let ordinalSuffix;
+
+	switch (date) {
+		case 1:
+		case 21:
+		case 31:
+			ordinalSuffix = 'st';
+			break;
+		case 2:
+		case 22:
+			ordinalSuffix = 'nd';
+			break;
+		case 3:
+		case 23:
+			ordinalSuffix = 'rd';
+			break;
+		default:
+			ordinalSuffix = 'th';
+	}
+
+	return `Thursday ${date}${ordinalSuffix}`;
+}
