@@ -1,5 +1,6 @@
-import {type ReactElement, useCallback, useEffect, useMemo, useState} from 'react';
+import {type ReactElement, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {ListViewHeader} from 'components/ListViewHeader';
+import {LottieAnimation} from 'components/LottieAnimation';
 import {Pool} from 'components/Pool';
 import {SearchBar} from 'components/SearchBar';
 import {useFetchPrices} from 'hooks/useFetchPrices';
@@ -7,6 +8,8 @@ import {cl, toNormalizedBN} from '@builtbymom/web3/utils';
 import {IconSpinner} from '@icons/IconSpinner';
 import {useLocalStorageValue} from '@react-hookz/web';
 import {POOLS_LIST} from '@utils/pools';
+
+import earnLottie from '../../public/animations/earn.json';
 
 import type {TQuery} from 'components/SearchBar';
 import type {TDict} from '@builtbymom/web3/types';
@@ -22,6 +25,7 @@ export default function Pools(): ReactElement {
 	const [queryArguments, set_queryArguments] = useState<TQuery>({});
 	const [isListView, set_isListView] = useState(false);
 	const [poolsData, set_poolsData] = useState<TDict<TPool>>({});
+	const poolListRef = useRef<any>();
 
 	const registerNewPool = useCallback((pool: TPool): void => {
 		set_poolsData(prevState => {
@@ -137,6 +141,7 @@ export default function Pools(): ReactElement {
 			<div
 				key={isListView ? 'list' : 'grid'}
 				id={isListView ? 'list' : 'grid'}
+				ref={poolListRef}
 				className={cl(
 					'mx-auto mb-10 grid w-full max-w-6xl grid-cols-1 mt-4',
 					isListView ? 'gap-2 lg:grid-cols-1' : 'gap-6 lg:grid-cols-2',
@@ -156,6 +161,34 @@ export default function Pools(): ReactElement {
 					/>
 				))}
 			</div>
+			{isAllPoolsLoaded && poolListRef.current?.children.length === 1 && (
+				<div className={'mx-auto w-full max-w-6xl'}>
+					<div
+						className={
+							'flex flex-col overflow-hidden rounded-lg border-4 border-neutral-900 bg-beige md:flex-row'
+						}>
+						<div
+							className={
+								'flex size-full flex-col justify-between gap-4 px-4 py-6 md:w-1/2 md:gap-8 md:p-10'
+							}>
+							<div className={'flex flex-col gap-4 md:gap-8'}>
+								<h1 className={'font-monument text-3xl font-bold md:text-6xl'}>{'Come back later!'}</h1>
+								<p className={'text-base leading-8 md:text-lg md:leading-8'}>
+									{
+										"No vaults available? Sit tight! We're brewing up more juicy incentives. Soon, you'll be sipping on those sweet yields. Patience now, profits later!"
+									}
+								</p>
+							</div>
+						</div>
+						<div className={'pointer-events-none w-full md:w-1/2'}>
+							<LottieAnimation
+								animationData={earnLottie}
+								className={'h-[224px] bg-blue md:h-[444px]'}
+							/>
+						</div>
+					</div>
+				</div>
+			)}
 		</div>
 	);
 }
