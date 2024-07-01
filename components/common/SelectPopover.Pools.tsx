@@ -95,7 +95,7 @@ export function PoolsPopoverSelector({
 									altSrc={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(
 										currentToken.chainID
 									)}/${currentToken.quoteAddress}/logo-32.png`}
-									className={'size-6 -ml-3'}
+									className={'-ml-3 size-6'}
 								/>
 							</div>
 						)}
@@ -119,7 +119,7 @@ export function PoolsPopoverSelector({
 					<CommandInput placeholder={'Search pool...'} />
 					<CommandEmpty>{'Pool not found.'}</CommandEmpty>
 					<CommandGroup className={'max-h-72 overflow-y-auto'}>
-						{tokensWithBalance.map(token => (
+						{(tokensWithBalance || []).map(token => (
 							<CommandItem
 								key={token.value}
 								value={token.label}
@@ -169,7 +169,7 @@ export function PoolsPopoverSelector({
 											altSrc={`${process.env.SMOL_ASSETS_URL}/token/${toSafeChainID(
 												token.chainID
 											)}/${token.quoteAddress}/logo-32.png`}
-											className={'size-8 -ml-4'}
+											className={'-ml-4 size-8'}
 										/>
 									</div>
 									<div>
