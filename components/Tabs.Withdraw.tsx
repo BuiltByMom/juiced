@@ -1,9 +1,11 @@
 import {type ReactElement, useCallback, useMemo, useState} from 'react';
 import {toast} from 'react-hot-toast';
+import {usePublicClient} from 'wagmi';
 import {useWeb3} from '@builtbymom/web3/contexts/useWeb3';
 import {cl, formatAmount, toAddress, toBigInt, toNormalizedBN, zeroNormalizedBN} from '@builtbymom/web3/utils';
 import {defaultTxStatus} from '@builtbymom/web3/utils/wagmi';
 import {IconSpinner} from '@icons/IconSpinner';
+import {ZAP_ABI} from '@utils/abi/zap.abi';
 import {zapOut} from '@utils/actions';
 import {onInput} from '@utils/helpers';
 
@@ -16,6 +18,8 @@ export function WithdrawTab(props: {
 	onRefreshPoolData: VoidFunction;
 }): ReactElement {
 	const {provider} = useWeb3();
+	const publicClient = usePublicClient();
+
 	const [amount, set_amount] = useState<TNormalizedBN | undefined>(undefined);
 	const [, set_isMax] = useState(false);
 	const [withdrawStatus, set_withdrawStatus] = useState(defaultTxStatus);
@@ -28,10 +32,27 @@ export function WithdrawTab(props: {
 	}, [props.poolData?.stakingBalanceOf?.raw, props.poolData?.vaultPPS.raw, props.pool.decimals]);
 
 	const onUnstake = useCallback(async (): Promise<void> => {
+		/*
+			Manual simulation to check if the staking contract has enough balance for the amount
+			If not — fallback to stakingContract.balanceOf()
+		*/
+		let adjustedAmount = toBigInt(amount?.raw);
+
+		try {
+			await publicClient?.simulateContract({
+				address: toAddress(process.env.ZAP_ADDRESS),
+				abi: ZAP_ABI,
+				functionName: 'zapOut',
+				args: [props.pool.vaultAddress, toBigInt(amount?.raw), false]
+			});
+		} catch (e) {
+			adjustedAmount = props.poolData?.stakingBalanceOf?.raw || 0n;
+		}
+
 		const result = await zapOut({
 			connector: provider,
 			chainID: props.pool.chainID,
-			amount: toBigInt(amount?.raw),
+			amount: adjustedAmount,
 			vaultAddress: props.pool.vaultAddress,
 			contractAddress: toAddress(process.env.ZAP_ADDRESS),
 			exit: false,
@@ -43,7 +64,7 @@ export function WithdrawTab(props: {
 			set_amount(undefined);
 			toast.success('You successfully unstaked.');
 		}
-	}, [amount?.raw, provider, props]);
+	}, [amount?.raw, provider, props, publicClient]);
 
 	return (
 		<div>
