@@ -172,9 +172,7 @@ function Home(): ReactElement {
 					</div>
 				</div>
 			</main>
-			<footer className={'p-6 text-center md:p-10'}>
-				<p>{'Built by MOM'}</p>
-			</footer>
+			<footer className={'p-6 text-center md:p-10'} />
 		</div>
 	);
 }
