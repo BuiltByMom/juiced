@@ -28,7 +28,7 @@ module.exports = phase =>
 			return [
 				{
 					source: '/github',
-					destination: 'https://github.com/BuiltByMom/LookMom',
+					destination: 'https://github.com/BuiltByMom',
 					permanent: true
 				}
 			];
