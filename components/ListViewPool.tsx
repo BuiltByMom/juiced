@@ -68,28 +68,46 @@ export function ListViewPool(props: TPoolUIProps): ReactElement {
 						'w-4/12'
 					)}>
 					<div className={'col-span-2 grid grid-cols-7 justify-between gap-2 font-bold'}>
-						<span
-							suppressHydrationWarning
-							className={'col-span-3'}>
-							{`$${formatAmount(totalIncentivesValue, 2, 2)}`}
-						</span>
-						<span
-							suppressHydrationWarning
-							className={'col-span-2'}>
-							{formatWithUnit(totalPoolSupply, 2, 2, {locales: ['en-US']})}
-						</span>
-						<span
-							suppressHydrationWarning
-							className={'col-span-2'}>
-							{formatWithUnit(apr, 2, 2, {locales: ['en-US']})}
-							{'%'}
-						</span>
+						{props.shouldBeHidden ? (
+							<span
+								suppressHydrationWarning
+								className={'col-span-7'}>
+								{`Expired`}
+							</span>
+						) : (
+							<>
+								<span
+									suppressHydrationWarning
+									className={'col-span-3'}>
+									{`$${formatAmount(totalIncentivesValue, 2, 2)}`}
+								</span>
+								<span
+									suppressHydrationWarning
+									className={'col-span-2'}>
+									{formatWithUnit(totalPoolSupply, 2, 2, {locales: ['en-US']})}
+								</span>
+								<span
+									suppressHydrationWarning
+									className={'col-span-2'}>
+									{formatWithUnit(apr, 2, 2, {locales: ['en-US']})}
+									{'%'}
+								</span>
+							</>
+						)}
 					</div>
-					<span
-						suppressHydrationWarning
-						className={'col-span-2 text-xs font-normal text-neutral-700'}>
-						{incentiveListString}&nbsp;
-					</span>
+					{props.shouldBeHidden ? (
+						<span
+							suppressHydrationWarning
+							className={'col-span-2 text-xs font-normal text-neutral-700/60'}>
+							{'This pool is expired and yields no more'}
+						</span>
+					) : (
+						<span
+							suppressHydrationWarning
+							className={'col-span-2 text-xs font-normal text-neutral-700'}>
+							{incentiveListString}&nbsp;
+						</span>
+					)}
 				</section>
 
 				<section

@@ -59,6 +59,7 @@ export type TPoolUIProps = {
 	rewardsData: TRewardData[];
 	refreshPoolData: VoidFunction;
 	refreshRewardsData: VoidFunction;
+	shouldBeHidden: boolean;
 	pool: TPoolListItem;
 	apr: number;
 };

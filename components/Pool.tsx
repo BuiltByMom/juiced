@@ -346,7 +346,7 @@ export function Pool(props: {
 	 ** UI
 	 *************************************************************************/
 	if (!isActualRewards && !totalClaimableForUser && !depositedInToken.raw && !isSeparatePage) {
-		return null;
+		// return null;
 	}
 
 	if (isListView) {
@@ -361,6 +361,7 @@ export function Pool(props: {
 				rewardsData={rewardsData}
 				refreshPoolData={refreshPoolData}
 				refreshRewardsData={refreshRewardsData}
+				shouldBeHidden={!isActualRewards && !totalClaimableForUser && !depositedInToken.raw && !isSeparatePage}
 				pool={pool}
 				apr={apr}
 			/>
@@ -377,6 +378,7 @@ export function Pool(props: {
 			rewardsData={rewardsData}
 			refreshPoolData={refreshPoolData}
 			refreshRewardsData={refreshRewardsData}
+			shouldBeHidden={!isActualRewards && !totalClaimableForUser && !depositedInToken.raw && !isSeparatePage}
 			pool={pool}
 			apr={apr}
 		/>

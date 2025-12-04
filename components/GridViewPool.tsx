@@ -82,17 +82,34 @@ export function GridViewPool(props: TPoolUIProps): ReactElement {
 						'flex flex-col justify-between gap-6 rounded-lg border-2 border-neutral-900 bg-[#FEBC02] p-4'
 					}>
 					<div className={'flex flex-col gap-2 font-bold'}>
-						<span>{'Incentives'}</span>
-						<span
-							suppressHydrationWarning
-							className={'text-3xl'}>
-							{`$${formatAmount(totalIncentivesValue, 2, 2)}`}
-						</span>
-						<span
-							suppressHydrationWarning
-							className={'text-xs font-normal'}>
-							{incentiveListString}&nbsp;
-						</span>
+						{props.shouldBeHidden ? (
+							<>
+								<span
+									suppressHydrationWarning
+									className={'col-span-7'}>
+									{`Expired`}
+								</span>
+								<span
+									suppressHydrationWarning
+									className={'text-xs font-normal'}>
+									{'This pool is expired and yields no more'}
+								</span>
+							</>
+						) : (
+							<>
+								<span>{'Incentives'}</span>
+								<span
+									suppressHydrationWarning
+									className={'text-3xl'}>
+									{`$${formatAmount(totalIncentivesValue, 2, 2)}`}
+								</span>
+								<span
+									suppressHydrationWarning
+									className={'text-xs font-normal'}>
+									{incentiveListString}&nbsp;
+								</span>
+							</>
+						)}
 					</div>
 					<div className={'grid grid-cols-2 gap-8'}>
 						<div className={'flex flex-col gap-2 font-bold'}>
